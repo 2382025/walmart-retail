@@ -97,10 +97,6 @@ WALMART_GREY   = "#9AA5B1"
 BLUE, YELLOW, DARK = WALMART_BLUE, WALMART_YELLOW, WALMART_DARK
 RED, GREEN, GREY = WALMART_RED, WALMART_GREEN, WALMART_GREY
 
-# Warna yang dipakai pada grafik mengikuti mode tampilan:
-#   CHART_BLUE : biru Walmart (lebih terang pada mode gelap agar tetap kontras)
-#   INK        : warna "tinta" untuk garis/teks yang di mode terang berwarna biru tua
-#   FILL_BLUE  : warna isian area di bawah garis tren
 CHART_BLUE, INK, FILL_BLUE = PLOT["chart_blue"], PLOT["ink"], PLOT["fill_blue"]
 CLASS_COLOR = {"A": CHART_BLUE, "B": WALMART_YELLOW, "C": WALMART_GREY}
 
@@ -116,8 +112,6 @@ DEFAULT_FILE = "Walmart_Cleaned.csv"
 # ----------------------------------------------------------------------------
 # GAYA VISUAL — WALMART EDITION (TERANG & GELAP)
 # ----------------------------------------------------------------------------
-# CSS dasar: semua warna memakai variable (var(--...)), sehingga satu set aturan
-# berlaku untuk kedua mode. Tidak ada warna yang di-hardcode pada komponen kustom.
 BASE_CSS = r"""
 /* ============================== TIPOGRAFI =========================== */
 html, body, [class*="css"] { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
@@ -140,7 +134,6 @@ p, li, .stMarkdown, label, .stText { font-family: 'Inter', -apple-system, BlinkM
 }
 .stApp [data-testid="stHeader"] button, .stApp [data-testid="stHeader"] a, .stApp [data-testid="stToolbar"] * { color: var(--muted) !important; }
 [data-testid="stHeaderActionElements"] { display: none !important; }
-/* Ruang atas cukup agar konten tidak tertutup header tetap */
 [data-testid="stMainBlockContainer"], .block-container {
     padding-top: 4.5rem !important;
     padding-bottom: 3rem !important;
@@ -273,7 +266,7 @@ h4 {
     box-shadow: 0 4px 14px var(--shadow);
     transition: transform 0.2s ease, border-top-color 0.2s ease;
     box-sizing: border-box;
-    min-height: 7.6rem;          /* kartu KPI dalam satu baris tetap sejajar */
+    min-height: 7.6rem;
     height: auto !important;
     overflow: visible;
 }
@@ -297,7 +290,6 @@ h4 {
     white-space: nowrap !important;
     line-height: 1.25 !important;
 }
-/* Delta pada dashboard ini hanya dipakai sebagai keterangan (delta_color="off") */
 .stApp [data-testid="stMetricDelta"], .stApp [data-testid="stMetricDelta"] * {
     color: var(--muted) !important;
     font-size: 0.8rem !important;
@@ -320,7 +312,6 @@ h4 {
     padding-bottom: 0.4rem;
     margin-bottom: 0.9rem;
 }
-/* Pilihan toko banyak (45): batasi tinggi kotak agar sidebar tidak memanjang */
 [data-testid="stSidebar"] [data-baseweb="select"] > div:first-child { max-height: 9.5rem; overflow-y: auto; }
 
 /* ============================== EXPANDER ============================ */
@@ -357,7 +348,7 @@ h4 {
     background: transparent !important;
     border-bottom: 2px solid var(--border);
     margin-bottom: 1.4rem;
-    overflow-x: auto;               /* di layar sempit tab dapat digeser, tidak saling menumpuk */
+    overflow-x: auto;
     flex-wrap: nowrap;
     scrollbar-width: thin;
 }
@@ -432,8 +423,6 @@ hr { border-top: 1px dashed var(--hr) !important; margin: 1.5rem 0 !important; }
 }
 """
 
-# Tambahan khusus mode gelap: menimpa warna bawaan Streamlit (tema dasar terang)
-# untuk widget bawaan seperti input, dropdown, slider, uploader, tabel, dan tooltip.
 DARK_EXTRA_CSS = r"""
 /* ---------- Teks umum ---------- */
 .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stSidebar"] { color: var(--text) !important; }
@@ -459,7 +448,7 @@ DARK_EXTRA_CSS = r"""
 .stApp [data-baseweb="tag"] svg { fill: #FFFFFF !important; }
 ::placeholder { color: var(--subtle) !important; opacity: 1; }
 
-/* ---------- Dropdown & tooltip (dirender di luar kontainer utama) ---------- */
+/* ---------- Dropdown & tooltip ---------- */
 [data-baseweb="popover"] > div, [data-baseweb="popover"] [data-baseweb="menu"], [data-baseweb="popover"] ul {
     background: var(--surface-2) !important;
     color: var(--text) !important;
@@ -490,7 +479,7 @@ DARK_EXTRA_CSS = r"""
 .stApp [data-testid="stFileUploaderDropzone"] button, .stApp [data-testid="stFileUploaderDropzone"] button * { color: var(--text) !important; }
 [data-testid="stFileUploaderFile"] *, [data-testid="stFileUploaderFileName"] { color: var(--text) !important; }
 
-/* ---------- Notifikasi (st.info / st.warning / st.error) ---------- */
+/* ---------- Notifikasi ---------- */
 .stApp [data-testid="stAlert"] {
     background: rgba(0, 113, 206, 0.16) !important;
     border: 1px solid var(--border-strong) !important;
@@ -498,15 +487,11 @@ DARK_EXTRA_CSS = r"""
 }
 .stApp [data-testid="stAlert"] * { color: var(--text) !important; }
 
-/* ---------- Tabel (st.dataframe) ----------
-   Tabel digambar pada <canvas> sehingga tidak bisa diwarnai lewat CSS biasa.
-   Filter invert membalik terang menjadi gelap, hue-rotate memulihkan warna aksen. */
+/* ---------- Tabel ---------- */
 [data-testid="stDataFrame"] { padding: 0 !important; }
 [data-testid="stDataFrameResizable"] { filter: invert(0.92) hue-rotate(180deg); border-radius: 12px; }
 [data-testid="stDataFrame"]:not(:has([data-testid="stDataFrameResizable"])) canvas { filter: invert(0.92) hue-rotate(180deg); }
 """
-
-_VAR_ORDER = None
 
 
 def build_css(dark: bool) -> str:
@@ -515,8 +500,8 @@ def build_css(dark: bool) -> str:
     root = ":root{" + "".join(f"--{k.replace('_', '-')}:{v};" for k, v in pal.items())
     root += "color-scheme:dark;}" if dark else "color-scheme:light;}"
     css = BASE_CSS + (DARK_EXTRA_CSS if dark else "")
-    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)       # buang komentar
-    css = re.sub(r"\s+", " ", css).strip()                  # ratakan menjadi satu baris
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    css = re.sub(r"\s+", " ", css).strip()
     font_url = ("@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800"
                 "&family=Inter:wght@400;500;600;700&display=swap');")
     return f"<style>{font_url}{root}{css}</style>"
@@ -525,11 +510,6 @@ def build_css(dark: bool) -> str:
 st.markdown(build_css(DARK_MODE), unsafe_allow_html=True)
 
 
-
-
-# ----------------------------------------------------------------------------
-# HERO — WALMART EDITION
-# ----------------------------------------------------------------------------
 # ----------------------------------------------------------------------------
 # TOMBOL MODE TERANG / GELAP (kanan atas, tepat di atas hero)
 # ----------------------------------------------------------------------------
@@ -577,19 +557,13 @@ st.markdown(
 # HELPER TAMPILAN
 # ----------------------------------------------------------------------------
 def show(fig, height=420, wrap=70):
-    """Tampilkan grafik Plotly sesuai mode tampilan.
-
-    wrap : jumlah karakter maksimum per baris judul (gunakan ~36 untuk grafik setengah lebar).
-           Judul dipecah otomatis, margin atas dihitung dari jumlah baris judul dan keberadaan
-           legenda, sehingga judul, legenda, dan area plot tidak saling menimpa.
-    """
+    """Tampilkan grafik Plotly sesuai mode tampilan."""
     T = PLOT
     raw = (fig.layout.title.text or "") if fig.layout.title is not None else ""
     raw = str(raw).replace("<b>", "").replace("</b>", "").replace("<br>", " ")
     lines = textwrap.wrap(raw, width=wrap) or []
     title_html = "<b>" + "<br>".join(lines) + "</b>" if lines else ""
 
-    # Plotly menampilkan legenda bila ada >= 2 trace yang bernama
     n_leg = sum(1 for tr in fig.data
                 if getattr(tr, "showlegend", None) is not False and getattr(tr, "name", None))
     has_legend = n_leg >= 2
@@ -623,9 +597,9 @@ def show(fig, height=420, wrap=70):
         tickfont=dict(family="Inter, sans-serif", color=T["tick"], size=11),
         title_font=dict(family="Inter, sans-serif", color=T["tick"], size=12),
         title_standoff=8,
-        automargin=True,       # label dan judul sumbu menambah margin sendiri, tidak terpotong
+        automargin=True,
     )
-    if not DARK_MODE:   # batang kuning di latar putih kontrasnya rendah -> beri garis tepi
+    if not DARK_MODE:
         fig.for_each_trace(lambda t: t.update(marker_line_color="#B27B00", marker_line_width=1)
                            if t.type == "bar" and getattr(t.marker, "color", None) == WALMART_YELLOW else None)
     fig.update_xaxes(**axis_style)
@@ -699,6 +673,21 @@ def load_data(src):
 # ----------------------------------------------------------------------------
 # FUNGSI ANALISIS
 # ----------------------------------------------------------------------------
+def data_coverage(df):
+    """Ringkas cakupan bulan & jumlah pekan untuk setiap tahun pada dataset."""
+    rows = []
+    for y, g in df.groupby("Year"):
+        months = sorted(g["Month"].unique())
+        m_range = f"{MONTH_ID[months[0]]}–{MONTH_ID[months[-1]]}" if len(months) > 1 else MONTH_ID[months[0]]
+        rows.append(dict(
+            Tahun=int(y),
+            Periode=f"{m_range} {int(y)}",
+            Pekan=int(g["Date"].nunique()),
+            Lengkap_Nov_Des={11, 12}.issubset(set(months)),
+        ))
+    return pd.DataFrame(rows)
+
+
 def weekly_table(df):
     w = (df.groupby("Date")
            .agg(Sales=("Weekly_Sales", "mean"),
@@ -706,7 +695,15 @@ def weekly_table(df):
                 Holiday=("Holiday_Flag", "max"))
            .reset_index())
     w["Year"] = w["Date"].dt.year
+    w["Month"] = w["Date"].dt.month
     w["Week"] = w["Date"].dt.isocalendar().week.astype(int)
+    w["Tanggal"] = w["Date"].apply(fmt_date)
+    w["Keterangan"] = np.where(
+        w["Holiday"] == 1,
+        w["Month"].map(HOLIDAY_NAMES).fillna("Pekan libur"),
+        np.where((w["Month"] == 12) & (w["Date"].dt.day.between(15, 25)),
+                 "Puncak Pra-Natal (tanpa flag libur)", "Pekan biasa"),
+    )
     return w
 
 
@@ -723,6 +720,7 @@ def store_summary(df):
 
 
 def store_growth(df):
+    # Menggunakan periode Feb-Okt karena rentang bulan tersebut tersedia lengkap di semua tahun
     core = df[df["Month"].between(2, 10)]
     p = core.pivot_table(index="Store", columns="Year",
                          values="Weekly_Sales", aggfunc="mean")
@@ -808,7 +806,10 @@ def fmt_date(d):
 
 
 def store_actions(ss, gr):
-    m = ss.merge(gr[["Store", "G_last", "G_prev"]], on="Store", how="left")
+    m = ss.merge(gr[["Store", "Rata_Sebelum", "Rata_Terakhir", "G_last", "G_prev"]],
+                 on="Store", how="left")
+    # Estimasi selisih pendapatan tahunan (disetahunkan * 52 pekan) dibanding tahun sebelumnya
+    m["Selisih_Tahunan"] = (m["Rata_Terakhir"] - m["Rata_Sebelum"]) * 52
 
     def act(r):
         g = r["G_last"]
@@ -873,7 +874,7 @@ def build_decisions(df):
                    f"non-libur dan {pct(tg_loc, 0, False)} di atas rata-rata empat pekan di sekitarnya. "
                    f"Pola ini konsisten pada seluruh tahun pengamatan "
                    f"({int(hs_val('Thanksgiving', 'N'))} pekan Thanksgiving), sehingga temuan ini dapat dinilai "
-                   f"temuan ini cukup andal sebagai dasar keputusan."),
+                   f"cukup andal sebagai dasar keputusan."),
             aksi=["Mengusulkan pemesanan stok untuk kategori permintaan tinggi dilakukan "
                   "3–4 pekan sebelum pekan Thanksgiving.",
                   "Penambahan jadwal karyawan dan kasir sementara pada pekan tersebut perlu "
@@ -1040,14 +1041,61 @@ def build_decisions(df):
 
 
 def simulate(df, uplift_peak, recovery):
-    full = [y for y in df.Year.unique()
-            if {11, 12}.issubset(set(df.loc[df.Year == y, "Month"]))]
+    """Hitung simulasi skala dampak pendapatan beserta rincian asal angkanya.
+
+    Komponen perhitungan:
+      1. Pendapatan Nov-Des (per tahun):
+         Rata-rata total penjualan bulan November & Desember hanya pada tahun-tahun yang
+         memiliki data kedua bulan tersebut secara lengkap (pada dataset standar: 2010 dan 2011;
+         tahun 2012 berhenti di Oktober sehingga tidak ikut dirata-ratakan agar tidak bias).
+      2. Tambahan dari Kesiapan Musim Puncak:
+         Pendapatan Nov-Des (per tahun) * persentase kenaikan (slider 1).
+      3. Tambahan dari Pemulihan Toko Menurun:
+         Menghitung selisih rata-rata penjualan mingguan periode Feb-Okt pada toko yang mengalami
+         penurunan di tahun terakhir dibanding tahun sebelumnya, lalu disetahunkan (* 52 pekan)
+         untuk memperoleh total potensi pemulihan tahunan (gap), kemudian dikalikan persentase
+         pemulihan (slider 2).
+    """
+    # 1) Pendapatan Nov-Des dari tahun dengan data Nov & Des lengkap
+    full = sorted([
+        int(y) for y in df.Year.unique()
+        if {11, 12}.issubset(set(df.loc[df.Year == y, "Month"]))
+    ])
     peak = df[df.Month.isin([11, 12]) & df.Year.isin(full)]
-    peak_rev = peak.groupby("Year").Weekly_Sales.sum().mean() if len(full) else np.nan
+    per_year_peak = peak.groupby("Year").Weekly_Sales.sum() if len(full) else pd.Series(dtype=float)
+    peak_rev = per_year_peak.mean() if len(full) else np.nan
+    peak_gain = peak_rev * uplift_peak if pd.notna(peak_rev) else np.nan
+
+    # 2) Selisih penjualan toko menurun (periode Feb-Okt, disetahunkan * 52 pekan)
     gr = store_growth(df)
-    dec = gr[gr.G_last < 0]
-    gap = ((dec.Rata_Sebelum - dec.Rata_Terakhir) * 52).sum() if len(dec) else 0.0
-    return peak_rev, peak_rev * uplift_peak if pd.notna(peak_rev) else np.nan, gap, gap * recovery
+    ys = gr.attrs.get("years", [])
+    dec = gr[gr.G_last < 0].copy()
+    if len(dec):
+        dec["Selisih_Mingguan"] = dec["Rata_Sebelum"] - dec["Rata_Terakhir"]
+        dec["Gap_Tahunan"] = dec["Selisih_Mingguan"] * 52
+        dec = dec.sort_values("Gap_Tahunan", ascending=False)
+        gap = dec["Gap_Tahunan"].sum()
+        # Selisih murni pada periode amatan Feb-Okt (~39 pekan) sebagai pembanding tanpa proyeksi 52 pekan
+        n_weeks_core = int(df[(df["Year"] == ys[-1]) & (df["Month"].between(2, 10))]["Date"].nunique())
+        gap_observed = (dec["Selisih_Mingguan"] * n_weeks_core).sum()
+    else:
+        gap = 0.0
+        gap_observed = 0.0
+        n_weeks_core = 0
+
+    gap_gain = gap * recovery
+
+    info = {
+        "full_years": full,
+        "per_year_peak": {int(k): float(v) for k, v in per_year_peak.items()},
+        "years_cmp": (int(ys[-2]), int(ys[-1])) if len(ys) >= 2 else (None, None),
+        "n_declining": int(len(dec)),
+        "n_total_stores": int(len(gr)),
+        "gap_observed": float(gap_observed),
+        "n_weeks_core": n_weeks_core,
+        "declining_df": dec[["Store", "Rata_Sebelum", "Rata_Terakhir", "G_last", "Gap_Tahunan"]] if len(dec) else pd.DataFrame(),
+    }
+    return peak_rev, peak_gain, gap, gap_gain, info
 
 
 # ----------------------------------------------------------------------------
@@ -1057,7 +1105,6 @@ st.sidebar.markdown("## 🛒 Panel Pengaturan")
 st.sidebar.caption("Pilih berkas data serta filter periode dan toko yang ingin dianalisis.")
 
 with st.sidebar:
-    # Perbaikan: Layout rapi untuk file uploader dan expander
     with st.expander("📂 Sumber Data", expanded=True):
         uploaded = st.file_uploader("Unggah berkas CSV (opsional)", type="csv")
         st.caption(f"Jika tidak diunggah, sistem membaca `{DEFAULT_FILE}` dari folder aplikasi.")
@@ -1079,6 +1126,7 @@ except ValueError as e:
 
 years_all = sorted(df_all.Year.unique().tolist())
 stores_all = sorted(df_all.Store.unique().tolist())
+cov_all = data_coverage(df_all)
 
 with st.sidebar:
     with st.expander("🔎 Filter Data", expanded=True):
@@ -1086,6 +1134,14 @@ with st.sidebar:
         sel_stores = st.multiselect("Toko", stores_all, default=stores_all)
         st.caption("Filter berlaku untuk tab 1–4. Tab **Pusat Keputusan** selalu menggunakan "
                    "seluruh data agar rekomendasi stabil.")
+
+    with st.expander("🗓️ Cakupan Dataset", expanded=False):
+        cov_txt = "\n".join(
+            f"- **{r.Tahun}**: {r.Periode} ({r.Pekan} pekan)"
+            + ("" if r.Lengkap_Nov_Des else " — *belum mencakup Nov–Des*")
+            for _, r in cov_all.iterrows()
+        )
+        st.markdown(cov_txt)
 
 df = df_all[df_all.Year.isin(sel_years) & df_all.Store.isin(sel_stores)]
 if df.empty:
@@ -1095,7 +1151,7 @@ if df.empty:
 st.sidebar.markdown("---")
 st.sidebar.caption(f"🛒 **Data aktif:** {len(df):,} baris · "
                    f"{df.Store.nunique()} toko · {df.Year.nunique()} tahun")
-st.sidebar.caption("Save Money. Live Better. · Walmart BI v2.3")
+st.sidebar.caption("Save Money. Live Better. · Walmart BI v2.4")
 
 # ----------------------------------------------------------------------------
 # TAB
@@ -1130,14 +1186,20 @@ with tab1:
 
     w = weekly_table(df)
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=w.Date, y=w.Total, mode="lines", name="Total penjualan jaringan",
-                             line=dict(color=CHART_BLUE, width=3),
-                             fill="tozeroy", fillcolor=FILL_BLUE))
+    fig.add_trace(go.Scatter(
+        x=w.Date, y=w.Total, mode="lines", name="Total penjualan jaringan",
+        line=dict(color=CHART_BLUE, width=3),
+        fill="tozeroy", fillcolor=FILL_BLUE,
+        customdata=np.stack([w["Tanggal"], w["Keterangan"]], axis=-1),
+        hovertemplate="<b>%{customdata[0]}</b><br>Total: $%{y:,.0f}<br>Status: %{customdata[1]}<extra></extra>",
+    ))
     hol = w[w.Holiday == 1]
-    fig.add_trace(go.Scatter(x=hol.Date, y=hol.Total, mode="markers", name="Pekan libur (flag)",
-                             marker=dict(color=WALMART_YELLOW, size=13,
-                                         line=dict(color=INK, width=2),
-                                         symbol="circle")))
+    fig.add_trace(go.Scatter(
+        x=hol.Date, y=hol.Total, mode="markers", name="Pekan libur (flag)",
+        marker=dict(color=WALMART_YELLOW, size=13, line=dict(color=INK, width=2), symbol="circle"),
+        customdata=np.stack([hol["Tanggal"], hol["Keterangan"]], axis=-1),
+        hovertemplate="<b>%{customdata[0]}</b><br>Total: $%{y:,.0f}<br>Event: %{customdata[1]}<extra></extra>",
+    ))
     fig.update_layout(title="Tren Penjualan Mingguan (Total Semua Toko Terpilih)",
                       yaxis_title="USD", xaxis_title="Tanggal")
     show(fig)
@@ -1320,14 +1382,19 @@ with tab3:
     divider()
     st.markdown("#### 2) Pola Mingguan per Tahun")
     st.caption("Sumbu X menunjukkan pekan ke-n dalam tahun, sehingga pola antar tahun dapat "
-               "dibandingkan secara langsung.")
+               "dibandingkan secara langsung (arahkan kursor ke titik grafik untuk melihat tanggal dan event).")
 
     w = weekly_table(df)
     w["Tahun"] = w.Year.astype(str)
-    fig = px.line(w.sort_values("Week"), x="Week", y="Total", color="Tahun",
-                  title="Total Penjualan per Pekan ke-n dalam Tahun",
-                  color_discrete_sequence=[CHART_BLUE, WALMART_YELLOW,
-                                            INK, WALMART_RED])
+    fig = px.line(
+        w.sort_values(["Year", "Date"]), x="Week", y="Total", color="Tahun",
+        title="Total Penjualan per Pekan ke-n dalam Tahun",
+        custom_data=["Tanggal", "Keterangan"],
+        color_discrete_sequence=[CHART_BLUE, WALMART_YELLOW, INK, WALMART_RED],
+    )
+    fig.update_traces(
+        hovertemplate="<b>%{customdata[0]}</b> (Pekan %{x})<br>Total: $%{y:,.0f}<br>%{customdata[1]}<extra></extra>"
+    )
     show(fig, 380)
 
     divider()
@@ -1367,11 +1434,13 @@ with tab3:
     divider()
     st.markdown("#### 4) Sepuluh Pekan dengan Penjualan Tertinggi")
 
-    top = w.nlargest(10, "Total")[["Date", "Total", "Holiday"]].copy()
+    top = w.nlargest(10, "Total")[["Tanggal", "Total", "Holiday", "Keterangan"]].copy()
     top["Holiday"] = np.where(top.Holiday == 1, "Ya", "Tidak")
-    top["Date"] = top.Date.apply(fmt_date)
-    table(top, column_config={"Total": st.column_config.NumberColumn("Total ($)", format="$%.0f"),
-                              "Holiday": st.column_config.TextColumn("Ditandai libur?")})
+    table(top, column_config={
+        "Total": st.column_config.NumberColumn("Total ($)", format="$%.0f"),
+        "Holiday": st.column_config.TextColumn("Ditandai libur?"),
+        "Keterangan": st.column_config.TextColumn("Periode / Event"),
+    })
 
     catatan(
         "Pekan puncak sebelum Natal sering tidak ditandai sebagai libur pada kolom "
@@ -1458,13 +1527,21 @@ with tab5:
         "indikator pemantauan (KPI) agar dapat ditindaklanjuti secara terukur."
     )
 
+    if len(sel_years) < len(years_all) or len(sel_stores) < len(stores_all):
+        st.info(
+            f"ℹ️ Filter sidebar sedang aktif ({len(sel_stores)} dari {len(stores_all)} toko, "
+            f"{len(sel_years)} dari {len(years_all)} tahun), namun seluruh perhitungan pada tab "
+            f"**Pusat Keputusan** tetap menggunakan data lengkap ({len(stores_all)} toko, "
+            f"{years_all[0]}–{years_all[-1]}) agar rekomendasi dan skala prioritas tetap stabil."
+        )
+
     with st.expander("📘 Metodologi Penyusunan Keputusan", expanded=False):
         st.markdown(
             "Rekomendasi disusun melalui tahapan berikut:\n"
             "1. **Klasifikasi ABC** untuk mengelompokkan toko berdasarkan kontribusi penjualan "
             "(Pareto 70%/90%).\n"
             "2. **Analisis pertumbuhan** pada periode yang sebanding (Februari–Oktober) untuk "
-            "menghindari bias tahun yang tidak lengkap.\n"
+            "menghindari bias tahun yang tidak lengkap (2012 hanya tercatat hingga Oktober).\n"
             "3. **Dekomposisi musiman** untuk mengidentifikasi pekan dan bulan puncak.\n"
             "4. **Uji lift hari libur** dengan pembanding global maupun lokal (±4 pekan) agar "
             "dampak tidak dipengaruhi tren musiman.\n"
@@ -1509,11 +1586,17 @@ with tab5:
     view["Share"] *= 100
     view["G_last"] *= 100
     view["G_prev"] *= 100
-    table(view[["Store", "Kelas", "Rata2", "Share", "G_prev", "G_last", "Rekomendasi"]],
-          column_config={"Rata2": st.column_config.NumberColumn("Rata2/pekan ($)", format="$%.0f"),
-                         "Share": st.column_config.NumberColumn("Share (%)", format="%.2f"),
-                         "G_prev": st.column_config.NumberColumn("Pertumbuhan sebelumnya (%)", format="%.1f"),
-                         "G_last": st.column_config.NumberColumn("Pertumbuhan terakhir (%)", format="%.1f")})
+    table(
+        view[["Store", "Kelas", "Rata2", "Share", "CV", "G_prev", "G_last", "Selisih_Tahunan", "Rekomendasi"]],
+        column_config={
+            "Rata2": st.column_config.NumberColumn("Rata2/pekan ($)", format="$%.0f"),
+            "Share": st.column_config.NumberColumn("Share (%)", format="%.2f"),
+            "CV": st.column_config.NumberColumn("CV", format="%.3f"),
+            "G_prev": st.column_config.NumberColumn("Pertumbuhan sebelumnya (%)", format="%.1f"),
+            "G_last": st.column_config.NumberColumn("Pertumbuhan terakhir (%)", format="%.1f"),
+            "Selisih_Tahunan": st.column_config.NumberColumn("Selisih YoY / thn ($)", format="$%.0f"),
+        },
+    )
     st.download_button("⬇️ Unduh Rekomendasi per Toko (CSV)",
                        acts.to_csv(index=False).encode("utf-8"),
                        file_name="rekomendasi_toko.csv", mime="text/csv")
@@ -1522,7 +1605,7 @@ with tab5:
     st.markdown("#### 🧮 Simulasi Dampak Keputusan (What-If)")
     st.markdown(
         "Simulasi berikut memberikan gambaran skala dampak apabila keputusan yang telah direkomendasikan "
-        "usulkan dijalankan. Perlu ditegaskan bahwa simulasi ini mengukur **pendapatan**, "
+        "dijalankan. Perlu ditegaskan bahwa simulasi ini mengukur **pendapatan**, "
         "bukan laba, karena dataset tidak memuat informasi biaya atau margin."
     )
 
@@ -1531,14 +1614,47 @@ with tab5:
                    min_value=0.0, max_value=10.0, value=3.0, step=0.5)
     rec = s2.slider("Persentase penurunan toko yang berhasil dipulihkan (%)",
                     min_value=0, max_value=100, value=50, step=5)
-    peak_rev, peak_gain, gap, gap_gain = simulate(df_all, up / 100, rec / 100)
+    peak_rev, peak_gain, gap, gap_gain, sim_info = simulate(df_all, up / 100, rec / 100)
     r1, r2, r3 = st.columns(3)
     r1.metric("Pendapatan Nov–Des (per tahun)", fmt_usd(peak_rev),
-              help="Rata-rata pendapatan November–Desember pada tahun-tahun dengan data lengkap.")
+              help="Rata-rata total penjualan November–Desember pada tahun dengan data Nov–Des lengkap (2010 & 2011).")
     r2.metric("Tambahan dari Kesiapan Musim Puncak", fmt_usd(peak_gain),
-              help="Estimasi tambahan pendapatan dari kesiapan stok dan staf pada puncak musim.")
+              help=f"Dihitung dari {fmt_usd(peak_rev, 2)} × {up:.1f}%.")
     r3.metric("Tambahan dari Pemulihan Toko Menurun", fmt_usd(gap_gain),
-              help=f"Selisih tahunan penjualan toko menurun terhadap tahun sebelumnya: {fmt_usd(gap)}")
+              help=f"Dihitung dari {rec}% × total selisih tahunan toko menurun ({fmt_usd(gap, 2)}).")
+
+    with st.expander("🔍 Rincian & Asal Angka Simulasi", expanded=False):
+        yr_list = ", ".join(str(y) for y in sim_info["full_years"]) or "-"
+        yr_detail = ", ".join(f"{y}: **{fmt_usd(v, 2)}**" for y, v in sim_info["per_year_peak"].items()) or "-"
+        y_prev_s, y_last_s = sim_info["years_cmp"]
+        st.markdown(
+            f"1. **Pendapatan Nov–Des (per tahun) = `{fmt_usd(peak_rev, 2)}`**\n"
+            f"   - Diambil dari rata-rata total penjualan bulan November dan Desember pada tahun yang datanya lengkap (**{yr_list}**).\n"
+            f"   - Rincian per tahun: {yr_detail}.\n"
+            f"   - Tahun 2012 tidak ikut dirata-ratakan karena catatan data berakhir pada Oktober 2012.\n"
+            f"2. **Tambahan dari Kesiapan Musim Puncak = `{fmt_usd(peak_gain, 2)}`**\n"
+            f"   - Rumus: `Pendapatan Nov–Des × Kenaikan (%)` = `{fmt_usd(peak_rev, 2)} × {up:.1f}%`.\n"
+            f"3. **Tambahan dari Pemulihan Toko Menurun = `{fmt_usd(gap_gain, 2)}`**\n"
+            f"   - Pada periode yang sebanding (Feb–Okt), terdapat **{sim_info['n_declining']} dari {sim_info['n_total_stores']} toko** "
+            f"yang rata-rata penjualan mingguannya turun di tahun **{y_last_s}** dibanding **{y_prev_s}**.\n"
+            f"   - Akumulasi selisih penjualan selama **{sim_info['n_weeks_core']} pekan** amatan Feb–Okt adalah **`{fmt_usd(sim_info['gap_observed'], 2)}`**, "
+            f"yang jika disetahunkan (`× 52 pekan`) setara dengan potensi selisih **`{fmt_usd(gap, 2)}`** per tahun.\n"
+            f"   - Dengan asumsi pemulihan sebesar **{rec}%**, tambahan pendapatannya menjadi `{fmt_usd(gap, 2)} × {rec}% = {fmt_usd(gap_gain, 2)}`."
+        )
+        if not sim_info["declining_df"].empty:
+            dec_view = sim_info["declining_df"].copy()
+            dec_view["Store"] = "Toko " + dec_view["Store"].astype(int).astype(str)
+            dec_view["G_last"] *= 100
+            table(
+                dec_view,
+                column_config={
+                    "Store": st.column_config.TextColumn("Toko Menurun"),
+                    "Rata_Sebelum": st.column_config.NumberColumn(f"Rata2/pekan {y_prev_s} ($)", format="$%.0f"),
+                    "Rata_Terakhir": st.column_config.NumberColumn(f"Rata2/pekan {y_last_s} ($)", format="$%.0f"),
+                    "G_last": st.column_config.NumberColumn("Pertumbuhan (%)", format="%.1f"),
+                    "Gap_Tahunan": st.column_config.NumberColumn("Selisih Disetahunkan ($)", format="$%.0f"),
+                },
+            )
 
     interpretasi(
         "Interpretasi",
