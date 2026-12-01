@@ -1548,9 +1548,6 @@ def render_decision_simulator(df_all):
     st.markdown(
         "Simulasi ini membantu melihat potensi dampak dari **empat keputusan bisnis utama Walmart** "
         "serta indikator (KPI) yang dapat digunakan untuk mengevaluasi hasilnya setelah diterapkan."
-    )
-
-    st.info(
         "ℹ️ Seluruh simulasi merupakan **skenario hipotetis** berdasarkan data historis dan asumsi "
         "pengguna. Hasilnya merupakan gambaran potensi pendapatan (bukan laba bersih) dan bukan "
         "prediksi atau jaminan kenaikan penjualan."
