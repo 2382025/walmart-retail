@@ -1021,15 +1021,15 @@ def render_decision_card(idx: int, d: dict):
         f'<div class="dec-title">{md_to_html(d["keputusan"])}</div>'
         f'<div class="dec-grid">'
         f'<div class="dec-box">'
-        f'<div class="dec-box-label">📊 Bukti Utama</div>'
+        f'<div class="dec-box-label">Bukti Utama</div>'
         f'<div>{md_to_html(d["bukti"])}</div>'
         f'</div>'
         f'<div class="dec-box">'
-        f'<div class="dec-box-label">⚡ Langkah Tindakan</div>'
+        f'<div class="dec-box-label">Langkah Tindakan</div>'
         f'<ul>{aksi_items}</ul>'
         f'</div>'
         f'</div>'
-        f'<div class="dec-kpi"><strong>🎯 KPI Pemantauan:</strong> {md_to_html(d["kpi"])}</div>'
+        f'<div class="dec-kpi"><strong>KPI Pemantauan:</strong> {md_to_html(d["kpi"])}</div>'
         f'</div>'
     )
     st.markdown(html, unsafe_allow_html=True)
