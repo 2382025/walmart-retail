@@ -51,6 +51,10 @@ PALETTE_LIGHT = dict(
     note_bg1="#FFF8E1", note_bg2="#FFF3C4", note_text="#5C4400", note_title="#8A5A00",
     tab_text="#64748B", tab_hover_bg="#F8FAFD", tab_active_bg="#EAF4FC", tab_active_text="#0065BA",
     scroll_track="#F1F5F9", scroll_thumb="#78B9E7", hr="#CBD5E0",
+    badge_hi_bg="#FEE2E2", badge_hi_fg="#B91C1C",
+    badge_md_bg="#FEF3C7", badge_md_fg="#B45309",
+    badge_lo_bg="#DCFCE7", badge_lo_fg="#15803D",
+    area_bg="#EAF4FC", area_fg="#0057A8",
 )
 PALETTE_DARK = dict(
     bg1="#0A1424", bg2="#0D1B2F", glow1="rgba(0, 113, 206, 0.22)", glow2="rgba(255, 194, 32, 0.07)",
@@ -65,8 +69,13 @@ PALETTE_DARK = dict(
     note_text="#F6E7B4", note_title="#FFC220",
     tab_text="#9FB3CC", tab_hover_bg="#182D4A", tab_active_bg="rgba(0, 113, 206, 0.30)", tab_active_text="#FFFFFF",
     scroll_track="#0D1B2F", scroll_thumb="#3A5A85", hr="#3A5A85",
+    badge_hi_bg="rgba(222, 28, 36, 0.24)", badge_hi_fg="#FCA5A5",
+    badge_md_bg="rgba(255, 194, 32, 0.22)", badge_md_fg="#FCD34D",
+    badge_lo_bg="rgba(42, 135, 3, 0.26)", badge_lo_fg="#86EFAC",
+    area_bg="rgba(0, 113, 206, 0.28)", area_fg="#93C5FD",
 )
 
+# Palet grafik Plotly
 PLOT_LIGHT = dict(
     template="plotly_white", paper="#FFFFFF", text="#2E2F32", heading="#041E42", tick="#4A5568",
     grid="#EEF2F7", axis="#CBD5E0", zero="#E2E8F0", legend_bg="rgba(255, 255, 255, 0.92)",
@@ -111,9 +120,18 @@ DEFAULT_FILE = "Walmart_Cleaned.csv"
 # ----------------------------------------------------------------------------
 BASE_CSS = r"""
 /* ============================== TIPOGRAFI =========================== */
-html, body, [class*="css"] { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-p, li, .stMarkdown, label, .stText { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important; }
-[data-testid="stIconMaterial"], .material-icons, .material-symbols-rounded { font-family: 'Material Symbols Rounded', 'Material Icons' !important; }
+html, body, [class*="css"] {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+p, li, .stMarkdown, label, .stText {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+[data-testid="stIconMaterial"], .material-icons, .material-symbols-rounded {
+    font-family: 'Material Symbols Rounded', 'Material Icons' !important;
+}
+strong, b {
+    font-weight: 700 !important;
+}
 
 /* ============================== LATAR & TATA LETAK ================== */
 .stApp {
@@ -123,23 +141,42 @@ p, li, .stMarkdown, label, .stText { font-family: 'Inter', -apple-system, BlinkM
         linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);
     background-attachment: fixed;
 }
-[data-testid="stAppViewContainer"], [data-testid="stMain"] { background: transparent !important; }
+[data-testid="stAppViewContainer"], [data-testid="stMain"] {
+    background: transparent !important;
+}
 [data-testid="stHeader"] {
     background: var(--header-bg) !important;
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border);
 }
-.stApp [data-testid="stHeader"] button, .stApp [data-testid="stHeader"] a, .stApp [data-testid="stToolbar"] * { color: var(--muted) !important; }
-[data-testid="stHeaderActionElements"] { display: none !important; }
+.stApp [data-testid="stHeader"] button,
+.stApp [data-testid="stHeader"] a,
+.stApp [data-testid="stToolbar"] * {
+    color: var(--muted) !important;
+}
+[data-testid="stHeaderActionElements"] {
+    display: none !important;
+}
 [data-testid="stMainBlockContainer"], .block-container {
     padding-top: 4.5rem !important;
     padding-bottom: 3rem !important;
     max-width: 1400px;
 }
 
-.st-key-dark_mode { display: flex; justify-content: flex-end; margin-bottom: -0.2rem; }
-.st-key-dark_mode label { margin: 0; }
-.st-key-dark_mode p { font-weight: 600; white-space: nowrap; font-size: 0.92rem; }
+/* Tombol toggle mode */
+.st-key-dark_mode {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: -0.2rem;
+}
+.st-key-dark_mode label {
+    margin: 0;
+}
+.st-key-dark_mode p {
+    font-weight: 600;
+    white-space: nowrap;
+    font-size: 0.92rem;
+}
 
 /* ============================== HEADINGS ============================ */
 h1, h2, h3, h4, h5, h6 {
@@ -180,21 +217,36 @@ h4 {
 .hero::before {
     content: '';
     position: absolute;
-    top: -120px; right: -80px;
-    width: 420px; height: 420px;
+    top: -120px;
+    right: -80px;
+    width: 420px;
+    height: 420px;
     background: radial-gradient(circle, rgba(255,194,32,0.22) 0%, transparent 65%);
     pointer-events: none;
 }
 .hero::after {
     content: '';
     position: absolute;
-    bottom: 0; left: 0; right: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
     height: 6px;
     background: linear-gradient(90deg, #FFC220 0%, #FFA000 100%);
 }
-.hero-inner { display: flex; align-items: center; gap: 1.6rem; position: relative; z-index: 1; }
-.hero-spark { flex-shrink: 0; filter: drop-shadow(0 6px 16px rgba(255,194,32,0.55)); }
-.hero-text { min-width: 0; }
+.hero-inner {
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+    position: relative;
+    z-index: 1;
+}
+.hero-spark {
+    flex-shrink: 0;
+    filter: drop-shadow(0 6px 16px rgba(255,194,32,0.55));
+}
+.hero-text {
+    min-width: 0;
+}
 .hero .hero-text h1 {
     color: #FFFFFF !important;
     margin: 0 !important;
@@ -202,7 +254,11 @@ h4 {
     font-size: 1.7rem !important;
     text-shadow: 0 2px 8px rgba(0,0,0,0.15);
 }
-.hero .hero-text p { color: #E8F2FC !important; margin: 0.5rem 0 0 0 !important; font-size: 1rem !important; }
+.hero .hero-text p {
+    color: #E8F2FC !important;
+    margin: 0.5rem 0 0 0 !important;
+    font-size: 1rem !important;
+}
 .hero .hero-text .slogan {
     color: #FFC220 !important;
     font-family: 'Poppins', sans-serif !important;
@@ -211,7 +267,12 @@ h4 {
     font-size: 0.95rem !important;
     margin-top: 0.7rem !important;
 }
-.hero .hero-text .meta { color: #C4DBF0 !important; font-size: 0.85rem !important; margin-top: 0.5rem !important; line-height: 1.5; }
+.hero .hero-text .meta {
+    color: #C4DBF0 !important;
+    font-size: 0.85rem !important;
+    margin-top: 0.5rem !important;
+    line-height: 1.5;
+}
 
 /* ============================== INTERPRETASI & CATATAN ============== */
 .interp {
@@ -252,36 +313,120 @@ h4 {
     text-transform: uppercase;
 }
 
-/* ============================== BADGE & DECISION CARD =============== */
-.dec-badge {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-family: 'Poppins', sans-serif;
-    font-size: 0.74rem;
-    font-weight: 700;
-    margin-right: 6px;
-    margin-bottom: 6px;
+/* ============================== KARTU KEPUTUSAN (PUSAT KEPUTUSAN) === */
+.dec-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.15rem 1.35rem;
+    margin-bottom: 0.95rem;
+    box-shadow: 0 4px 14px var(--shadow);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
-.dec-hi { background: rgba(222, 28, 36, 0.14); color: #DE1C24; border: 1px solid rgba(222, 28, 36, 0.35); }
-.dec-med { background: rgba(255, 160, 0, 0.16); color: #C97A00; border: 1px solid rgba(255, 160, 0, 0.35); }
-.dec-lo { background: rgba(42, 135, 3, 0.14); color: #2A8703; border: 1px solid rgba(42, 135, 3, 0.35); }
-.dec-area { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
-.dec-stat {
+.dec-card:hover {
+    transform: translateY(-2px);
+}
+.dec-card.prio-tinggi {
+    border-left: 5px solid #DE1C24;
+}
+.dec-card.prio-menengah {
+    border-left: 5px solid #FFA000;
+}
+.dec-card.prio-rendah {
+    border-left: 5px solid #2A8703;
+}
+.dec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.55rem;
+}
+.dec-num {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--accent-text);
+}
+.dec-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+.dec-badge {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+    line-height: 1.3;
+}
+.dec-badge.tinggi {
+    background: var(--badge-hi-bg);
+    color: var(--badge-hi-fg);
+}
+.dec-badge.menengah {
+    background: var(--badge-md-bg);
+    color: var(--badge-md-fg);
+}
+.dec-badge.rendah {
+    background: var(--badge-lo-bg);
+    color: var(--badge-lo-fg);
+}
+.dec-badge.area {
+    background: var(--area-bg);
+    color: var(--area-fg);
+}
+.dec-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--heading);
+    margin: 0 0 0.75rem 0;
+    line-height: 1.4;
+}
+.dec-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+    margin-bottom: 0.7rem;
+}
+.dec-box {
     background: var(--surface-2);
-    border-left: 3px solid #0071CE;
-    border-radius: 8px;
-    padding: 0.55rem 0.8rem;
-    margin: 0.55rem 0 0.75rem 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.7rem 0.9rem;
     font-size: 0.88rem;
+    line-height: 1.55;
     color: var(--text);
 }
+.dec-box-label {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--accent-text);
+    margin-bottom: 0.3rem;
+}
+.dec-box ul {
+    margin: 0.15rem 0 0 1.1rem;
+    padding: 0;
+}
+.dec-box li {
+    margin-bottom: 0.25rem;
+}
 .dec-kpi {
-    margin-top: 0.65rem;
+    font-size: 0.84rem;
+    color: var(--muted);
     padding-top: 0.55rem;
     border-top: 1px dashed var(--border);
-    font-size: 0.82rem;
-    color: var(--muted);
+}
+.dec-kpi strong {
+    color: var(--heading);
 }
 
 /* ============================== METRICS (KPI) ======================= */
@@ -298,8 +443,12 @@ h4 {
     height: auto !important;
     overflow: visible;
 }
-[data-testid="stMetric"]:hover { transform: translateY(-2px); border-top-color: #FFC220; }
-.stApp [data-testid="stMetricLabel"], .stApp [data-testid="stMetricLabel"] * {
+[data-testid="stMetric"]:hover {
+    transform: translateY(-2px);
+    border-top-color: #FFC220;
+}
+.stApp [data-testid="stMetricLabel"],
+.stApp [data-testid="stMetricLabel"] * {
     font-family: 'Poppins', sans-serif !important;
     color: var(--muted) !important;
     font-size: 0.75rem !important;
@@ -310,7 +459,8 @@ h4 {
     line-height: 1.3 !important;
     overflow-wrap: anywhere;
 }
-.stApp [data-testid="stMetricValue"], .stApp [data-testid="stMetricValue"] * {
+.stApp [data-testid="stMetricValue"],
+.stApp [data-testid="stMetricValue"] * {
     font-family: 'Poppins', sans-serif !important;
     color: var(--accent-text) !important;
     font-size: clamp(1.25rem, 1rem + 0.7vw, 1.6rem) !important;
@@ -318,7 +468,8 @@ h4 {
     white-space: nowrap !important;
     line-height: 1.25 !important;
 }
-.stApp [data-testid="stMetricDelta"], .stApp [data-testid="stMetricDelta"] * {
+.stApp [data-testid="stMetricDelta"],
+.stApp [data-testid="stMetricDelta"] * {
     color: var(--muted) !important;
     font-size: 0.8rem !important;
     white-space: normal !important;
@@ -340,10 +491,17 @@ h4 {
     padding-bottom: 0.4rem;
     margin-bottom: 0.9rem;
 }
-[data-testid="stSidebar"] [data-baseweb="select"] > div:first-child { max-height: 9.5rem; overflow-y: auto; }
+[data-testid="stSidebar"] [data-baseweb="select"] > div:first-child {
+    max-height: 9.5rem;
+    overflow-y: auto;
+}
 
 /* ============================== EXPANDER ============================ */
-[data-testid="stExpander"] { background: transparent !important; border: none !important; box-shadow: none !important; }
+[data-testid="stExpander"] {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
 [data-testid="stExpander"] details {
     background: var(--surface) !important;
     border: 1px solid var(--border) !important;
@@ -361,14 +519,24 @@ h4 {
     border-bottom-left-radius: 0 !important;
     border-bottom-right-radius: 0 !important;
 }
-.stApp [data-testid="stExpander"] summary, .stApp [data-testid="stExpander"] summary * {
+.stApp [data-testid="stExpander"] summary,
+.stApp [data-testid="stExpander"] summary * {
     color: var(--accent-text) !important;
     font-weight: 600 !important;
 }
 
 /* ============================== MULTISELECT TAG ===================== */
-[data-baseweb="tag"] { background-color: #0071CE !important; border: none !important; border-radius: 6px !important; }
-.stApp [data-baseweb="tag"] span, .stApp [data-baseweb="tag"] svg { color: #FFFFFF !important; fill: #FFFFFF !important; font-family: 'Inter', sans-serif !important; }
+[data-baseweb="tag"] {
+    background-color: #0071CE !important;
+    border: none !important;
+    border-radius: 6px !important;
+}
+.stApp [data-baseweb="tag"] span,
+.stApp [data-baseweb="tag"] svg {
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+    font-family: 'Inter', sans-serif !important;
+}
 
 /* ============================== TABS ================================ */
 .stTabs [data-baseweb="tab-list"] {
@@ -393,24 +561,36 @@ h4 {
     flex-shrink: 0;
     transition: all 0.2s ease;
 }
-.stApp .stTabs [data-baseweb="tab"] p, .stApp .stTabs [data-baseweb="tab"] * { color: inherit !important; font-family: inherit !important; font-weight: inherit !important; }
-.stTabs [data-baseweb="tab"]:hover { color: var(--accent-text) !important; background: var(--tab-hover-bg) !important; }
+.stApp .stTabs [data-baseweb="tab"] p,
+.stApp .stTabs [data-baseweb="tab"] * {
+    color: inherit !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+}
+.stTabs [data-baseweb="tab"]:hover {
+    color: var(--accent-text) !important;
+    background: var(--tab-hover-bg) !important;
+}
 .stTabs [aria-selected="true"] {
     background: var(--tab-active-bg) !important;
     color: var(--tab-active-text) !important;
     border-bottom: 3px solid var(--accent-text) !important;
 }
-.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display: none !important; }
+.stTabs [data-baseweb="tab-highlight"],
+.stTabs [data-baseweb="tab-border"] {
+    display: none !important;
+}
 
 /* ============================== WRAPPER KOMPONEN ==================== */
 [data-testid="stVerticalBlockBorderWrapper"] {
     background: var(--surface);
     border: 1px solid var(--border) !important;
     border-radius: 12px !important;
-    padding: 1rem 1.15rem !important;
+    padding: 1rem !important;
     box-shadow: 0 4px 14px var(--shadow);
 }
-[data-testid="stPlotlyChart"], [data-testid="stDataFrame"] {
+[data-testid="stPlotlyChart"],
+[data-testid="stDataFrame"] {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -418,7 +598,10 @@ h4 {
     box-shadow: 0 3px 12px var(--shadow);
     overflow: hidden;
 }
-.stApp [data-testid="stCaptionContainer"], .stApp [data-testid="stCaptionContainer"] * { color: var(--muted) !important; }
+.stApp [data-testid="stCaptionContainer"],
+.stApp [data-testid="stCaptionContainer"] * {
+    color: var(--muted) !important;
+}
 
 /* ============================== TOMBOL UNDUH ======================== */
 [data-testid="stDownloadButton"] button {
@@ -428,107 +611,233 @@ h4 {
     padding: 0.55rem 1.1rem !important;
     transition: background 0.2s ease;
 }
-.stApp [data-testid="stDownloadButton"] button, .stApp [data-testid="stDownloadButton"] button * { color: #FFFFFF !important; font-weight: 600 !important; }
-[data-testid="stDownloadButton"] button:hover { background: #0057A8 !important; border-color: #0057A8 !important; }
+.stApp [data-testid="stDownloadButton"] button,
+.stApp [data-testid="stDownloadButton"] button * {
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+}
+[data-testid="stDownloadButton"] button:hover {
+    background: #0057A8 !important;
+    border-color: #0057A8 !important;
+}
 
 /* ============================== SCROLLBAR & LAIN-LAIN =============== */
-hr { border-top: 1px dashed var(--hr) !important; margin: 1.5rem 0 !important; }
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: var(--scroll-track); }
-::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #0071CE; }
-#MainMenu, footer { visibility: hidden; }
+hr {
+    border-top: 1px dashed var(--hr) !important;
+    margin: 1.5rem 0 !important;
+}
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: var(--scroll-track);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #0071CE;
+}
+#MainMenu, footer {
+    visibility: hidden;
+}
 
 /* ============================== RESPONSIF =========================== */
 @media (max-width: 768px) {
-    [data-testid="stMainBlockContainer"], .block-container { padding-left: 1rem !important; padding-right: 1rem !important; }
-    .hero { padding: 1.3rem 1.2rem 1.5rem 1.2rem; border-radius: 16px; }
-    .hero-inner { flex-direction: column; align-items: flex-start; gap: 1rem; }
-    .hero-spark { width: 48px; height: 48px; }
-    .hero .hero-text h1 { font-size: 1.35rem !important; }
-    .stTabs [data-baseweb="tab"] { padding: 8px 12px !important; font-size: 0.82rem !important; }
-    .st-key-dark_mode { justify-content: flex-start; }
+    [data-testid="stMainBlockContainer"], .block-container {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+    .hero {
+        padding: 1.3rem 1.2rem 1.5rem 1.2rem;
+        border-radius: 16px;
+    }
+    .hero-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    .hero-spark {
+        width: 48px;
+        height: 48px;
+    }
+    .hero .hero-text h1 {
+        font-size: 1.35rem !important;
+    }
+    .stTabs [data-baseweb="tab"] {
+        padding: 8px 12px !important;
+        font-size: 0.82rem !important;
+    }
+    .st-key-dark_mode {
+        justify-content: flex-start;
+    }
+    .dec-grid {
+        grid-template-columns: 1fr;
+    }
 }
 """
 
 DARK_EXTRA_CSS = r"""
-.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stSidebar"] { color: var(--text) !important; }
-[data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li,
-[data-testid="stMarkdownContainer"] ol, [data-testid="stMarkdownContainer"] ul,
-[data-testid="stMarkdownContainer"] strong { color: var(--text) !important; }
-[data-testid="stMarkdownContainer"] code { background: rgba(255,255,255,0.08) !important; color: #FFC220 !important; }
-.stApp label, .stApp [data-testid="stWidgetLabel"], .stApp [data-testid="stWidgetLabel"] * { color: var(--text) !important; }
-.stApp .hero .hero-text p { color: #E8F2FC !important; }
-.stApp .hero .hero-text .slogan { color: #FFC220 !important; }
-.stApp .hero .hero-text .meta { color: #C4DBF0 !important; }
+/* ---------- Teks umum ---------- */
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stSidebar"] {
+    color: var(--text) !important;
+}
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li,
+[data-testid="stMarkdownContainer"] ol,
+[data-testid="stMarkdownContainer"] ul {
+    color: var(--text) !important;
+}
+[data-testid="stMarkdownContainer"] strong,
+[data-testid="stMarkdownContainer"] b {
+    color: #FFFFFF !important;
+}
+[data-testid="stMarkdownContainer"] code {
+    background: rgba(255,255,255,0.08) !important;
+    color: #FFC220 !important;
+}
+.stApp label,
+.stApp [data-testid="stWidgetLabel"],
+.stApp [data-testid="stWidgetLabel"] * {
+    color: var(--text) !important;
+}
+.stApp .hero .hero-text p {
+    color: #E8F2FC !important;
+}
+.stApp .hero .hero-text .slogan {
+    color: #FFC220 !important;
+}
+.stApp .hero .hero-text .meta {
+    color: #C4DBF0 !important;
+}
 
-.dec-hi { color: #FF8A8E; }
-.dec-med { color: #FFC220; }
-.dec-lo { color: #6EE787; }
-
-[data-baseweb="select"] > div, [data-baseweb="input"] > div, [data-baseweb="base-input"], textarea {
+/* ---------- Input, select, multiselect ---------- */
+[data-baseweb="select"] > div,
+[data-baseweb="input"] > div,
+[data-baseweb="base-input"],
+textarea {
     background-color: var(--input-bg) !important;
     border-color: var(--border-strong) !important;
 }
-.stApp [data-baseweb="select"] input, .stApp [data-baseweb="base-input"] input, .stApp [data-baseweb="select"] > div {
+.stApp [data-baseweb="select"] input,
+.stApp [data-baseweb="base-input"] input,
+.stApp [data-baseweb="select"] > div {
     color: var(--text) !important;
     -webkit-text-fill-color: var(--text);
 }
-.stApp [data-baseweb="select"] svg { fill: var(--muted) !important; }
-.stApp [data-baseweb="tag"] svg { fill: #FFFFFF !important; }
-::placeholder { color: var(--subtle) !important; opacity: 1; }
+.stApp [data-baseweb="select"] svg {
+    fill: var(--muted) !important;
+}
+.stApp [data-baseweb="tag"] svg {
+    fill: #FFFFFF !important;
+}
+::placeholder {
+    color: var(--subtle) !important;
+    opacity: 1;
+}
 
-[data-baseweb="popover"] > div, [data-baseweb="popover"] [data-baseweb="menu"], [data-baseweb="popover"] ul {
+/* ---------- Dropdown & tooltip ---------- */
+[data-baseweb="popover"] > div,
+[data-baseweb="popover"] [data-baseweb="menu"],
+[data-baseweb="popover"] ul {
     background: var(--surface-2) !important;
     color: var(--text) !important;
     border-color: var(--border-strong) !important;
 }
-[data-baseweb="popover"] li, [data-baseweb="popover"] [role="option"] { background: transparent !important; color: var(--text) !important; }
-[data-baseweb="popover"] li:hover, [data-baseweb="popover"] [role="option"]:hover, [data-baseweb="popover"] [aria-selected="true"] {
+[data-baseweb="popover"] li,
+[data-baseweb="popover"] [role="option"] {
+    background: transparent !important;
+    color: var(--text) !important;
+}
+[data-baseweb="popover"] li:hover,
+[data-baseweb="popover"] [role="option"]:hover,
+[data-baseweb="popover"] [aria-selected="true"] {
     background: rgba(0, 113, 206, 0.32) !important;
 }
-.stApp [data-testid="stTooltipContent"], [data-testid="stTooltipContent"] *, [data-baseweb="popover"] p { color: var(--text) !important; }
+.stApp [data-testid="stTooltipContent"],
+[data-testid="stTooltipContent"] *,
+[data-baseweb="popover"] p {
+    color: var(--text) !important;
+}
 
-[data-testid="stSliderThumbValue"] { color: var(--accent-text) !important; }
-[data-testid="stSliderTickBarMin"], [data-testid="stSliderTickBarMax"] { color: var(--muted) !important; }
+/* ---------- Slider ---------- */
+[data-testid="stSliderThumbValue"] {
+    color: var(--accent-text) !important;
+}
+[data-testid="stSliderTickBarMin"],
+[data-testid="stSliderTickBarMax"] {
+    color: var(--muted) !important;
+}
 
+/* ---------- Uploader ---------- */
 [data-testid="stFileUploaderDropzone"] {
     background: var(--input-bg) !important;
     border: 1px dashed var(--border-strong) !important;
     border-radius: 12px !important;
 }
-[data-testid="stFileUploaderDropzone"] *, [data-testid="stFileUploader"] small { color: var(--muted) !important; }
-[data-testid="stFileUploaderDropzone"] svg { fill: var(--muted) !important; }
+[data-testid="stFileUploaderDropzone"] *,
+[data-testid="stFileUploader"] small {
+    color: var(--muted) !important;
+}
+[data-testid="stFileUploaderDropzone"] svg {
+    fill: var(--muted) !important;
+}
 [data-testid="stFileUploaderDropzone"] button {
     background: var(--surface) !important;
     border: 1px solid var(--border-strong) !important;
 }
-.stApp [data-testid="stFileUploaderDropzone"] button, .stApp [data-testid="stFileUploaderDropzone"] button * { color: var(--text) !important; }
-[data-testid="stFileUploaderFile"] *, [data-testid="stFileUploaderFileName"] { color: var(--text) !important; }
+.stApp [data-testid="stFileUploaderDropzone"] button,
+.stApp [data-testid="stFileUploaderDropzone"] button * {
+    color: var(--text) !important;
+}
+[data-testid="stFileUploaderFile"] *,
+[data-testid="stFileUploaderFileName"] {
+    color: var(--text) !important;
+}
 
+/* ---------- Notifikasi ---------- */
 .stApp [data-testid="stAlert"] {
     background: rgba(0, 113, 206, 0.16) !important;
     border: 1px solid var(--border-strong) !important;
     border-radius: 12px !important;
 }
-.stApp [data-testid="stAlert"] * { color: var(--text) !important; }
+.stApp [data-testid="stAlert"] * {
+    color: var(--text) !important;
+}
 
-[data-testid="stDataFrame"] { padding: 0 !important; }
-[data-testid="stDataFrameResizable"] { filter: invert(0.92) hue-rotate(180deg); border-radius: 12px; }
-[data-testid="stDataFrame"]:not(:has([data-testid="stDataFrameResizable"])) canvas { filter: invert(0.92) hue-rotate(180deg); }
+/* ---------- Tabel ---------- */
+[data-testid="stDataFrame"] {
+    padding: 0 !important;
+}
+[data-testid="stDataFrameResizable"] {
+    filter: invert(0.92) hue-rotate(180deg);
+    border-radius: 12px;
+}
+[data-testid="stDataFrame"]:not(:has([data-testid="stDataFrameResizable"])) canvas {
+    filter: invert(0.92) hue-rotate(180deg);
+}
 """
 
 
 def build_css(dark: bool) -> str:
+    """Susun CSS lengkap dengan formatting yang bersih dan valid."""
     pal = PALETTE_DARK if dark else PALETTE_LIGHT
-    root = ":root{" + "".join(f"--{k.replace('_', '-')}:{v};" for k, v in pal.items())
-    root += "color-scheme:dark;}" if dark else "color-scheme:light;}"
-    css = BASE_CSS + (DARK_EXTRA_CSS if dark else "")
+    vars_css = "\n".join(f"    --{k.replace('_', '-')}: {v};" for k, v in pal.items())
+    scheme = "dark" if dark else "light"
+    root = f":root {{\n{vars_css}\n    color-scheme: {scheme};\n}}\n"
+
+    css = BASE_CSS + ("\n" + DARK_EXTRA_CSS if dark else "")
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
-    css = re.sub(r"\s+", " ", css).strip()
-    font_url = ("@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800"
-                "&family=Inter:wght@400;500;600;700&display=swap');")
-    return f"<style>{font_url}{root}{css}</style>"
+    lines = [line.strip() for line in css.splitlines() if line.strip()]
+    clean_css = "\n".join(lines)
+
+    font_url = (
+        "@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800"
+        "&family=Inter:wght@400;500;600;700&display=swap');"
+    )
+    return f"<style>\n{font_url}\n{root}\n{clean_css}\n</style>"
 
 
 st.markdown(build_css(DARK_MODE), unsafe_allow_html=True)
@@ -581,6 +890,7 @@ st.markdown(
 # HELPER TAMPILAN
 # ----------------------------------------------------------------------------
 def show(fig, height=420, wrap=70):
+    """Tampilkan grafik Plotly sesuai mode tampilan."""
     T = PLOT
     raw = (fig.layout.title.text or "") if fig.layout.title is not None else ""
     raw = str(raw).replace("<b>", "").replace("</b>", "").replace("<br>", " ")
@@ -673,16 +983,56 @@ def percent(value):
     return f"{value:+.2f}%"
 
 
+def md_to_html(text: str) -> str:
+    """Konversi sintaks bold Markdown (**teks**) menjadi tag HTML <strong> agar tidak tampil mentah."""
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", str(text))
+
+
 def interpretasi(judul, teks):
     st.markdown(
-        f'<div class="interp"><b>💡 {judul}</b>{teks}</div>',
+        f'<div class="interp"><b>💡 {md_to_html(judul)}</b>{md_to_html(teks)}</div>',
         unsafe_allow_html=True,
     )
 
 
 def catatan(teks):
-    st.markdown(f'<div class="note"><b>📌</b><br>{teks}</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="note"><b>Catatan</b><br>{md_to_html(teks)}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def render_decision_card(idx: int, d: dict):
+    """Render kartu keputusan ringkas & terstruktur menggunakan HTML bersih (tanpa raw markdown)."""
+    prio = d["prio"]
+    prio_cls = {"Tinggi": "tinggi", "Menengah": "menengah", "Rendah": "rendah"}.get(prio, "menengah")
+    prio_icon = {"Tinggi": "🔴", "Menengah": "🟠", "Rendah": "🟢"}.get(prio, "🟠")
+
+    aksi_items = "".join(f"<li>{md_to_html(a)}</li>" for a in d["aksi"])
+    html = (
+        f'<div class="dec-card prio-{prio_cls}">'
+        f'<div class="dec-head">'
+        f'<span class="dec-num">Keputusan #{idx}</span>'
+        f'<div class="dec-badges">'
+        f'<span class="dec-badge {prio_cls}">{prio_icon} Prioritas {prio}</span>'
+        f'<span class="dec-badge area">{md_to_html(d["area"])}</span>'
+        f'</div>'
+        f'</div>'
+        f'<div class="dec-title">{md_to_html(d["keputusan"])}</div>'
+        f'<div class="dec-grid">'
+        f'<div class="dec-box">'
+        f'<div class="dec-box-label">📊 Bukti Utama</div>'
+        f'<div>{md_to_html(d["bukti"])}</div>'
+        f'</div>'
+        f'<div class="dec-box">'
+        f'<div class="dec-box-label">⚡ Langkah Tindakan</div>'
+        f'<ul>{aksi_items}</ul>'
+        f'</div>'
+        f'</div>'
+        f'<div class="dec-kpi"><strong>🎯 KPI Pemantauan:</strong> {md_to_html(d["kpi"])}</div>'
+        f'</div>'
+    )
+    st.markdown(html, unsafe_allow_html=True)
 
 
 def divider():
@@ -709,6 +1059,7 @@ def load_data(src):
 # FUNGSI ANALISIS
 # ----------------------------------------------------------------------------
 def data_coverage(df):
+    """Ringkas cakupan bulan & jumlah pekan untuk setiap tahun pada dataset."""
     rows = []
     for y, g in df.groupby("Year"):
         months = sorted(g["Month"].unique())
@@ -898,62 +1249,87 @@ def build_decisions(df):
     tg_sales = hs_val("Thanksgiving", "Rata2_Toko")
     if pd.notna(tg_lift):
         D.append(dict(
-            prio="Tinggi", area="Inventori & SDM",
-            keputusan="Prioritaskan Stok & SDM Pekan Thanksgiving",
-            bukti=f"Rata-rata**{fmt_usd(tg_sales, 2)}/toko** (**{pct(tg_lift, 0, False)}**vs pekan biasa; **{pct(tg_loc, 0, False)}** vs ±4 pekan).",
+            prio="Tinggi",
+            area="Inventori & Tenaga Kerja",
+            keputusan="Jadikan pekan Thanksgiving prioritas utama perencanaan stok dan tenaga kerja.",
+            bukti=(
+                f"Rata-rata penjualan mencapai <strong>{fmt_usd(tg_sales, 2)}/toko</strong> "
+                f"(<strong>{pct(tg_lift, 0, False)}</strong> di atas pekan normal; "
+                f"<strong>{pct(tg_loc, 0, False)}</strong> vs ±4 pekan sekitar) secara konsisten "
+                f"di {int(hs_val('Thanksgiving', 'N'))} tahun pengamatan."
+            ),
             aksi=[
-                "Pesan stok produk laris **3–4 pekan sebelumnya**.",
-                "Tambah jadwal staf dan kasir sementara saat pekan puncak.",
+                "Pesan stok kategori permintaan tinggi <strong>3–4 pekan</strong> sebelumnya.",
+                "Jadwalkan penambahan staf & kasir sementara lebih awal.",
                 "Pusatkan anggaran promosi pada pekan Thanksgiving.",
             ],
-            kpi="Stock-out rate, service level, penjualan YoY Thanksgiving"))
+            kpi="Stock-out rate, service level, dan pertumbuhan penjualan pekan Thanksgiving YoY.",
+        ))
 
     # 2 — Puncak Natal & minggu pra-Natal
     dec_idx = si.get(12, np.nan)
     top = w.nlargest(5, "Total")
     unflag = top[top.Holiday == 0]
     if pd.notna(dec_idx):
-        top_txt = ", ".join(f"{fmt_date(d)} ({fmt_usd(t)})" for d, t in zip(top.Date, top.Total)) if len(top) else "-"
+        top_peak = top.iloc[0]
         D.append(dict(
-            prio="Tinggi", area="Perencanaan Puncak",
-            keputusan="Buat Kalender Puncak Internal Pra-Natal",
-            bukti=f"Penjualan Desember **{pct(dec_idx, 0, False)}** di atas rata-rata; **{len(unflag)} dari {len(top)}** pekan tertinggi ({top_txt}) tidak tertandai `Holiday_Flag`.",
+            prio="Tinggi",
+            area="Perencanaan Puncak Musim",
+            keputusan="Buat kalender puncak internal agar pekan pra-Natal terhitung meski tanpa Holiday_Flag.",
+            bukti=(
+                f"Penjualan Desember <strong>{pct(dec_idx, 0, False)}</strong> di atas rata-rata "
+                f"(puncak: <strong>{fmt_date(top_peak.Date)}</strong> sebesar <strong>{fmt_usd(top_peak.Total)}</strong>). "
+                f"Sebanyak <strong>{len(unflag)} dari {len(top)}</strong> pekan tertinggi tidak bertanda libur."
+            ),
             aksi=[
-                "Tambahkan flag **Pra-Natal** (pekan 3 & 4 Desember) pada sistem peramalan.",
-                "Kunci kapasitas gudang, armada, dan SDM sejak awal November.",
-                "Siapkan stok cadangan toko kelas A sebelum 15 Desember.",
+                "Tambahkan flag <strong>Pra-Natal</strong> (pekan ke-3 & ke-4 Desember) pada sistem peramalan.",
+                "Kunci kapasitas gudang, armada, dan tenaga kerja sejak awal November.",
+                "Siapkan stok cadangan khusus toko kelas A sebelum 15 Desember.",
             ],
-            kpi="Fill rate pra-Natal, jam lembur, penjualan per toko"))
+            kpi="Fill rate pekan pra-Natal, jam lembur karyawan, dan penjualan per toko.",
+        ))
 
     # 3 — Januari & pasca-Natal
     jan_idx = si.get(1, np.nan)
     ny = hs_val("Natal / Akhir Tahun (pekan 30-31 Des)", "Lift_Global")
     if pd.notna(jan_idx):
         D.append(dict(
-            prio="Menengah", area="Efisiensi Biaya",
-            keputusan="Turunkan Stok Pasca-Natal & Optimalkan Januari",
-            bukti=f"Penjualan Januari **{pct(abs(jan_idx), 0, False)}** di bawah rata-rata (bulan terlemah); pekan 30–31 Des turun **{pct(ny, 0)}**.",
+            prio="Menengah",
+            area="Efisiensi Biaya",
+            keputusan="Turunkan stok serta jam kerja pasca-Natal; alihkan Januari untuk clearance dan perawatan.",
+            bukti=(
+                f"Januari adalah bulan terlemah dengan penjualan <strong>{pct(abs(jan_idx), 0, False)}</strong> "
+                f"di bawah rata-rata, sementara pekan 30–31 Desember berada pada <strong>{pct(ny, 0)}</strong> "
+                f"vs pekan non-libur."
+            ),
             aksi=[
-                "Jalankan promo *clearance* akhir Desember untuk habiskan stok musiman.",
-                "Sesuaikan pesanan pembelian Januari mengikuti indeks musiman.",
+                "Jalankan promo <em>clearance</em> akhir Desember untuk menghabiskan stok musiman.",
+                "Kurangi pesanan pembelian Januari mengikuti indeks musiman.",
                 "Jadwalkan renovasi toko dan pelatihan staf pada Januari.",
             ],
-            kpi="Inventory turnover, labor cost ratio, sisa stok musiman"))
+            kpi="Inventory turnover, rasio biaya tenaga kerja, dan sisa stok musiman.",
+        ))
 
     # 4 — Lindungi toko kelas A
     nA = int((ss.Kelas == "A").sum())
     shareA = ss.loc[ss.Kelas == "A", "Share"].sum()
     top5 = ss.head(5)
     D.append(dict(
-        prio="Tinggi", area="Alokasi Sumber Daya",
-        keputusan="Prioritaskan Alokasi pada Toko Kelas A",
-        bukti=f"**{nA} dari {len(ss)} toko** (Kelas A) menyumbang **{pct(shareA, 0, False)}** penjualan; 5 teratas ({', '.join('Toko ' + str(int(s)) for s in top5.Store)}) menyumbang **{pct(top5.Share.sum(), 1, False)}**.",
+        prio="Tinggi",
+        area="Alokasi Sumber Daya",
+        keputusan="Prioritaskan alokasi stok, tenaga kerja, dan investasi pada toko kelas A (prinsip Pareto).",
+        bukti=(
+            f"<strong>{nA} dari {len(ss)} toko</strong> (kelas A) menyumbang <strong>{pct(shareA, 0, False)}</strong> "
+            f"total penjualan. Lima toko teratas ({', '.join('Toko ' + str(int(s)) for s in top5.Store)}) "
+            f"berkontribusi <strong>{pct(top5.Share.sum(), 1, False)}</strong>."
+        ),
         aksi=[
-            "Tetapkan target *service level* lebih tinggi untuk toko kelas A.",
-            "Dahulukan pasokan toko kelas A saat stok terbatas di musim puncak.",
-            "Pantau kinerja mingguan dengan *alert* otomatis jika turun.",
+            "Tetapkan target <em>service level</em> lebih tinggi untuk toko kelas A.",
+            "Dahulukan pengiriman ke toko kelas A saat pasokan terbatas di musim puncak.",
+            "Terapkan pemantauan mingguan dengan peringatan dini jika penjualan turun.",
         ],
-        kpi="Penjualan toko kelas A, stock-out rate, kepuasan pelanggan"))
+        kpi="Pertumbuhan penjualan toko kelas A, stock-out rate, dan kepuasan pelanggan.",
+    ))
 
     # 5 — Toko menurun
     dec = gr[gr.G_last < 0]
@@ -961,85 +1337,116 @@ def build_decisions(df):
         bigA = dec.merge(ss[["Store", "Kelas"]], on="Store")
         bigA = bigA[bigA.Kelas.isin(["A", "B"])]
         two = gr[(gr.G_last < 0) & (gr.G_prev < 0)]
+        two_txt = f" ({', '.join('Toko ' + str(int(s)) for s in two.Store)})" if len(two) else ""
         D.append(dict(
-            prio="Tinggi", area="Perbaikan Kinerja",
-            keputusan="Audit Khusus Toko dengan Tren Menurun",
-            bukti=f"**{len(dec)} dari {len(gr)} toko** turun pada {y_last} vs {y_prev} (terdalam: {store_list(gr, 3, True, ss)}); **{len(bigA)} toko** berada di kelas A/B dan **{len(two)} toko** turun 2 tahun beruntun.",
+            prio="Tinggi",
+            area="Perbaikan Kinerja Toko",
+            keputusan="Lakukan audit khusus pada toko yang menurun, terutama kelas A/B dan penurunan beruntun.",
+            bukti=(
+                f"<strong>{len(dec)} dari {len(gr)} toko</strong> menurun pada {y_last} vs {y_prev} "
+                f"(terdalam: {store_list(gr, 3, True, ss)}). Sebanyak <strong>{len(two)} toko</strong> turun "
+                f"2 tahun berturut-turut{two_txt}, dan <strong>{len(bigA)} toko</strong> tergolong kelas A/B."
+            ),
             aksi=[
-                "Audit ketersediaan stok, *assortment*, harga kompetitor, dan kondisi lokal.",
+                "Audit ketersediaan stok, <em>assortment</em>, harga kompetitor, dan kondisi pasar lokal.",
                 "Bandingkan praktik toko menurun dengan toko sebanding yang tumbuh.",
                 "Tetapkan target pemulihan 2 kuartal dengan evaluasi bulanan.",
             ],
-            kpi="Pertumbuhan YoY toko, foot traffic, ketersediaan stok"))
+            kpi="Pertumbuhan penjualan YoY toko, jumlah pengunjung (traffic), dan ketersediaan stok.",
+        ))
 
     # 6 — Replikasi toko tumbuh
     if len(gr.dropna(subset=["G_last"])):
         D.append(dict(
-            prio="Menengah", area="Pertumbuhan",
-            keputusan="Replikasi Praktik Terbaik Toko Tumbuh Tinggi",
-            bukti=f"Pertumbuhan tertinggi: {store_list(gr, 4, False, ss)} (mayoritas kelas B/C dengan ruang ekspansi besar).",
+            prio="Menengah",
+            area="Pertumbuhan",
+            keputusan="Replikasi praktik terbaik dari toko berpertumbuhan tinggi ke toko serupa yang stagnan.",
+            bukti=(
+                f"Pertumbuhan tertinggi dicapai oleh {store_list(gr, 4, False, ss)}, mayoritas "
+                f"berbasis kelas B/C sehingga masih memiliki ruang ekspansi besar."
+            ),
             aksi=[
-                "Dokumentasikan faktor keberhasilan (*assortment*, promo, tata letak).",
-                "Uji coba (*pilot*) praktik tersebut di toko serupa yang stagnan.",
-                "Tambah alokasi stok/ruang rak sebelum musim puncak.",
+                "Dokumentasikan faktor pendorong utama (<em>assortment</em>, promo, tata letak, manajemen).",
+                "Uji coba (<em>pilot</em>) praktik tersebut pada toko sejenis yang stagnan.",
+                "Tambah alokasi stok dan ruang rak sebelum musim puncak.",
             ],
-            kpi="Pertumbuhan toko pilot vs toko kontrol"))
+            kpi="Pertumbuhan penjualan toko pilot dibandingkan toko kontrol.",
+        ))
 
     # 7 — Toko kelas C
     c = ss[ss.Kelas == "C"]
     if len(c):
         D.append(dict(
-            prio="Menengah", area="Efisiensi Biaya",
-            keputusan="Evaluasi Efisiensi Operasional Toko Kelas C",
-            bukti=f"**{len(c)} toko** kelas C hanya menyumbang **{pct(c.Share.sum(), 1, False)}** penjualan (terendah rata-rata **{fmt_usd(c.Rata2.min())}/pekan**).",
+            prio="Menengah",
+            area="Efisiensi Biaya",
+            keputusan="Evaluasi efisiensi operasional toko kelas C sebelum menambah investasi baru.",
+            bukti=(
+                f"<strong>{len(c)} toko kelas C</strong> hanya menyumbang <strong>{pct(c.Share.sum(), 1, False)}</strong> "
+                f"penjualan, dengan rata-rata terendah <strong>{fmt_usd(c.Rata2.min())}/pekan</strong>."
+            ),
             aksi=[
-                "Hitung profitabilitas aktual setelah menggabungkan data biaya & margin.",
-                "Sesuaikan *assortment* dan jam operasional dengan permintaan lokal.",
-                "Tunda investasi ekspansi baru hingga margin tervalidasi.",
+                "Hitung margin bersih per toko menggunakan data biaya internal.",
+                "Sesuaikan ragam produk (<em>assortment</em>) dan jam operasional dengan permintaan lokal.",
+                "Hindari penutupan gerai hanya berdasarkan angka penjualan kotor.",
             ],
-            kpi="Margin per toko, biaya operasional per dolar penjualan"))
+            kpi="Margin kontribusi per toko dan rasio biaya operasional terhadap penjualan.",
+        ))
 
     # 8 — Volatilitas
     hi, lo = ss.nlargest(3, "CV"), ss.nsmallest(3, "CV")
     D.append(dict(
-        prio="Menengah", area="Manajemen Stok",
-        keputusan="Bedakan Kebijakan Safety Stock Berdasarkan Volatilitas",
-        bukti=f"CV tertinggi: {', '.join(f'Toko {int(r.Store)} ({r.CV:.2f})' for _, r in hi.iterrows())} · Paling stabil: {', '.join(f'Toko {int(r.Store)} ({r.CV:.2f})' for _, r in lo.iterrows())}.",
+        prio="Menengah",
+        area="Manajemen Stok",
+        keputusan="Bedakan kebijakan safety stock berdasarkan tingkat fluktuasi (CV) masing-masing toko.",
+        bukti=(
+            f"Fluktuasi tertinggi pada {', '.join(f'Toko {int(r.Store)} (CV {r.CV:.2f})' for _, r in hi.iterrows())}, "
+            f"sedangkan paling stabil pada {', '.join(f'Toko {int(r.Store)} (CV {r.CV:.2f})' for _, r in lo.iterrows())}."
+        ),
         aksi=[
-            "Terapkan *buffer stock* dan jadwal staf fleksibel pada toko CV tinggi.",
-            "Terapkan *replenishment* otomatis (*lean/JIT*) pada toko stabil.",
-            "Perketat peramalan mingguan untuk toko berfluktuasi tinggi.",
+            "Naikkan <em>safety stock</em> dan jadwal tenaga kerja fleksibel untuk toko ber-CV tinggi.",
+            "Terapkan pengisian stok otomatis (<em>lean / JIT</em>) untuk toko ber-CV rendah.",
         ],
-        kpi="Forecast accuracy (MAPE), stock-out rate, overstock"))
+        kpi="Akurasi peramalan (MAPE), tingkat stock-out, dan tingkat overstock.",
+    ))
 
     # 9 — Promo hari libur lemah
     sb, lb = hs_val("Super Bowl", "Lift_Global"), hs_val("Labor Day", "Lift_Global")
     if pd.notna(sb) or pd.notna(lb):
         D.append(dict(
-            prio="Menengah", area="Promosi & Pemasaran",
-            keputusan="Realokasi Anggaran Promo dari Hari Libur Lemah",
-            bukti=f"Dampak Super Bowl (**{pct(sb, 1)}**) dan Labor Day (**{pct(lb, 1)}**) jauh di bawah Thanksgiving (**{pct(tg_lift, 0)}**).",
+            prio="Menengah",
+            area="Promosi & Pemasaran",
+            keputusan="Realokasikan anggaran promosi dari libur berdampak rendah ke Thanksgiving dan Desember.",
+            bukti=(
+                f"Dampak Super Bowl (<strong>{pct(sb, 1)}</strong>) dan Labor Day (<strong>{pct(lb, 1)}</strong>) "
+                f"jauh tertinggal dibandingkan Thanksgiving (<strong>{pct(tg_lift, 0)}</strong>)."
+            ),
             aksi=[
                 "Kurangi diskon massal pada pekan Super Bowl dan Labor Day.",
-                "Lakukan *A/B test* promo terbatas hanya pada kategori responsif.",
-                "Alihkan anggaran ke pekan Thanksgiving dan Pra-Natal.",
+                "Lakukan uji A/B promo terbatas pada kategori yang terbukti responsif.",
+                "Alihkan sisa anggaran pemasaran ke pekan puncak akhir tahun.",
             ],
-            kpi="ROI promosi per event, incremental sales"))
+            kpi="ROI promosi per event dan tambahan penjualan (incremental sales).",
+        ))
 
     # 10 — Faktor makro
     mx = drv["Korelasi dgn Indeks Toko"].abs().max()
     unemp = drv.loc[drv.Faktor == "Unemployment", "Korelasi dgn Indeks Toko"].iloc[0]
     r2_store, r2_week = variance_explained(df)
     D.append(dict(
-        prio="Rendah", area="Monitoring Eksternal",
-        keputusan="Gunakan Faktor Makro Hanya sebagai Sinyal Pendukung",
-        bukti=f"Korelasi makro lemah (**|r| maks = {mx:.2f}**; pengangguran **r = {unemp:.2f}**), sedangkan identitas toko (**{pct(r2_store, 0, False)}**) dan pekan (**{pct(r2_week, 0, False)}**) dominan.",
+        prio="Rendah",
+        area="Monitoring Eksternal",
+        keputusan="Gunakan indikator makro sebagai sinyal pendukung, bukan driver utama peramalan.",
+        bukti=(
+            f"Korelasi makro sangat lemah (|r| maks <strong>{mx:.2f}</strong>; pengangguran "
+            f"<strong>r = {unemp:.2f}</strong>). Identitas toko (<strong>{pct(r2_store, 0, False)}</strong>) "
+            f"dan kalender pekan (<strong>{pct(r2_week, 0, False)}</strong>) jauh lebih dominan."
+        ),
         aksi=[
-            "Fokuskan model peramalan pada histori toko, musim, dan kalender event.",
-            "Pantau pengangguran regional sekadar sebagai *early-warning*.",
-            "Uji sensitivitas lokal sebelum mengubah strategi harga.",
+            "Fokuskan model peramalan pada historis toko, musiman, dan kalender event.",
+            "Pantau tingkat pengangguran regional sekadar sebagai peringatan dini.",
         ],
-        kpi="Selisih akurasi peramalan dengan vs tanpa variabel makro"))
+        kpi="Selisih akurasi peramalan (MAPE) sebelum dan sesudah penambahan variabel makro.",
+    ))
 
     order = {"Tinggi": 0, "Menengah": 1, "Rendah": 2}
     return sorted(D, key=lambda d: order[d["prio"]])
@@ -1049,6 +1456,7 @@ def build_decisions(df):
 # HELPER & HALAMAN DECISION SIMULATOR (TAB 6)
 # ----------------------------------------------------------------------------
 def prepare_decision_data(df):
+    """Menyiapkan data tanpa mengubah dataframe utama."""
     d = df.copy()
     required = ["Store", "Date", "Weekly_Sales"]
     missing = [c for c in required if c not in d.columns]
@@ -1067,6 +1475,7 @@ def prepare_decision_data(df):
 
 
 def calculate_abc(d):
+    """Menghitung klasifikasi ABC berdasarkan kontribusi sales."""
     summary = (
         d.groupby("Store")["Weekly_Sales"]
         .sum()
@@ -1089,6 +1498,7 @@ def calculate_abc(d):
 
 
 def calculate_declining_stores(d):
+    """Membandingkan rata-rata Weekly Sales Februari-Oktober 2012 dengan periode yang sama pada 2011."""
     comparison = d[d["Year"].isin([2011, 2012]) & d["Month"].between(2, 10)].copy()
     result = (
         comparison.groupby(["Store", "Year"])["Weekly_Sales"]
@@ -1124,6 +1534,7 @@ def scenario_table(baseline, percentages):
 
 
 def kpi_status(actual, target, higher_is_better=True):
+    """Menentukan status KPI berdasarkan target."""
     if pd.isna(actual) or pd.isna(target):
         return "Belum tersedia"
     achieved = actual >= target if higher_is_better else actual <= target
@@ -1470,6 +1881,7 @@ def render_decision_simulator(df_all):
                 "- Jumlah pengunjung toko."
             )
             st.caption("Jumlah pengunjung dan ketersediaan produk memerlukan data tambahan.")
+
 
 # ----------------------------------------------------------------------------
 # SIDEBAR
@@ -1890,77 +2302,70 @@ with tab4:
     )
 
 # ============================================================================
-# TAB 5 — PUSAT KEPUTUSAN (RINGKAS & VISUAL)
+# TAB 5 — PUSAT KEPUTUSAN (RINGKAS, TERSTRUKTUR & RAPI)
 # ============================================================================
 with tab5:
-    st.markdown("### 🎯 Pusat Keputusan")
-    st.caption(
-        "Ringkasan rekomendasi berbasis data lengkap seluruh toko & periode. "
-        "Gunakan filter di bawah untuk menyaring prioritas atau area keputusan."
+    st.markdown("### Pusat Keputusan")
+    st.markdown(
+        "Rangkuman **10 keputusan strategis** berbasis bukti data lengkap, "
+        "lengkap dengan langkah eksekusi dan KPI pemantauan."
     )
+
+    if len(sel_years) < len(years_all) or len(sel_stores) < len(stores_all):
+        st.info(
+            f"ℹ️ Filter sidebar sedang aktif ({len(sel_stores)}/{len(stores_all)} toko, "
+            f"{len(sel_years)}/{len(years_all)} tahun), namun rekomendasi tetap dihitung dari "
+            f"**data lengkap** ({len(stores_all)} toko, {years_all[0]}–{years_all[-1]}) agar stabil."
+        )
+
+    with st.expander("📘 Metodologi Penyusunan Keputusan", expanded=False):
+        st.markdown(
+            "- **Klasifikasi ABC:** Pengelompokan kontribusi penjualan (Pareto 70% / 90%).\n"
+            "- **Pertumbuhan YoY:** Perbandingan periode sebanding **Feb–Okt** (menghindari bias 2012).\n"
+            "- **Dekomposisi Musiman & Libur:** Indeks bulanan serta uji *lift* global dan lokal (±4 pekan).\n"
+            "- **Uji Faktor Eksternal:** Korelasi Pearson terhadap indeks penjualan toko."
+        )
 
     decisions = build_decisions(df_all)
     n_hi = sum(d["prio"] == "Tinggi" for d in decisions)
+    n_md = sum(d["prio"] == "Menengah" for d in decisions)
 
-    m1, m2, m3 = st.columns(3)
-    m1.metric("Total Keputusan", len(decisions))
-    m2.metric("Prioritas Tinggi", n_hi)
-    m3.metric("Area Tercakup", len({d["area"] for d in decisions}))
-
-    with st.expander("📘 Metodologi & Catatan Data", expanded=False):
-        st.markdown(
-            "- **Data:** Menggunakan dataset penuh agar rekomendasi tidak bias oleh filter sidebar.\n"
-            "- **Metode:** Klasifikasi ABC (70%/90%), pertumbuhan YoY Feb–Okt, dekomposisi musiman, "
-            "*lift* libur (±4 pekan), dan korelasi indeks toko."
-        )
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Total Keputusan", len(decisions), help="Jumlah rekomendasi strategis yang dihasilkan.")
+    m2.metric("Prioritas Tinggi", n_hi, help="Keputusan berdampak besar yang perlu segera dieksekusi.")
+    m3.metric("Prioritas Menengah", n_md, help="Keputusan optimalisasi dan efisiensi operasional.")
+    m4.metric("Area Fungsional", len({d["area"] for d in decisions}), help="Cakupan fungsi bisnis.")
 
     divider()
+    st.markdown("#### Matriks Keputusan & Rencana Tindakan")
 
-    # Filter cepat agar tidak menumpuk terlalu banyak kartu sekaligus
-    f_col1, f_col2 = st.columns([2, 2])
-    prio_opts = ["Semua", "Tinggi", "Menengah", "Rendah"]
-    sel_prio = f_col1.selectbox("Filter Prioritas", prio_opts, index=0)
-    area_opts = ["Semua Area"] + sorted({d["area"] for d in decisions})
-    sel_area = f_col2.selectbox("Filter Area", area_opts, index=0)
+    f_col1, f_col2 = st.columns([2, 3])
+    with f_col1:
+        prio_opts = ["Tinggi", "Menengah", "Rendah"]
+        sel_prio = st.multiselect("Filter Prioritas", prio_opts, default=prio_opts, key="dec_prio_filter")
+    with f_col2:
+        area_opts = sorted({d["area"] for d in decisions})
+        sel_area = st.multiselect("Filter Area", area_opts, default=area_opts, key="dec_area_filter")
 
     filtered_decisions = [
         (idx, d) for idx, d in enumerate(decisions, 1)
-        if (sel_prio == "Semua" or d["prio"] == sel_prio)
-        and (sel_area == "Semua Area" or d["area"] == sel_area)
+        if d["prio"] in sel_prio and d["area"] in sel_area
     ]
 
-    badge_cls = {"Tinggi": "dec-hi", "Menengah": "dec-med", "Rendah": "dec-lo"}
-    badge_icon = {"Tinggi": "🔴", "Menengah": "🟠", "Rendah": "🟢"}
-
     if not filtered_decisions:
-        st.info("Tidak ada keputusan yang sesuai dengan filter.")
+        st.warning("Tidak ada keputusan yang sesuai dengan filter prioritas/area.")
     else:
-        for row_start in range(0, len(filtered_decisions), 2):
-            cols = st.columns(2)
-            for col, (i, d) in zip(cols, filtered_decisions[row_start:row_start + 2]):
-                with col:
-                    with st.container(border=True):
-                        p = d["prio"]
-                        st.markdown(
-                            f'<span class="dec-badge {badge_cls[p]}">{badge_icon[p]} {p}</span>'
-                            f'<span class="dec-badge dec-area">{d["area"]}</span>',
-                            unsafe_allow_html=True,
-                        )
-                        st.markdown(f"**{i}. {d['keputusan']}**")
-                        st.markdown(f'<div class="dec-stat">📊 {d["bukti"]}</div>', unsafe_allow_html=True)
-                        st.markdown("\n".join(f"- {a}" for a in d["aksi"]))
-                        st.markdown(f'<div class="dec-kpi">🎯 <b>KPI:</b> {d["kpi"]}</div>', unsafe_allow_html=True)
+        for idx, d in filtered_decisions:
+            render_decision_card(idx, d)
 
     divider()
     st.markdown("#### Rekomendasi Tindakan per Toko")
+    st.caption("Hasil kombinasi kelas ABC dan tren pertumbuhan masing-masing toko.")
 
     ss_all, gr_all = store_summary(df_all), store_growth(df_all)
     acts = store_actions(ss_all, gr_all)
-    pick = st.multiselect(
-        "Filter rekomendasi toko",
-        sorted(acts.Rekomendasi.unique()),
-        default=sorted(acts.Rekomendasi.unique()),
-    )
+    pick = st.multiselect("Filter rekomendasi toko", sorted(acts.Rekomendasi.unique()),
+                          default=sorted(acts.Rekomendasi.unique()))
     view = acts[acts.Rekomendasi.isin(pick)].copy()
     view["Share"] *= 100
     view["G_last"] *= 100
@@ -1971,24 +2376,20 @@ with tab5:
             "Rata2": st.column_config.NumberColumn("Rata2/pekan ($)", format="$%.0f"),
             "Share": st.column_config.NumberColumn("Share (%)", format="%.2f"),
             "CV": st.column_config.NumberColumn("CV", format="%.3f"),
-            "G_prev": st.column_config.NumberColumn("Growth Lalu (%)", format="%.1f"),
-            "G_last": st.column_config.NumberColumn("Growth Akhir (%)", format="%.1f"),
-            "Selisih_Tahunan": st.column_config.NumberColumn("Selisih YoY/thn ($)", format="$%.0f"),
+            "G_prev": st.column_config.NumberColumn("Pertumbuhan sebelumnya (%)", format="%.1f"),
+            "G_last": st.column_config.NumberColumn("Pertumbuhan terakhir (%)", format="%.1f"),
+            "Selisih_Tahunan": st.column_config.NumberColumn("Selisih YoY / thn ($)", format="$%.0f"),
         },
     )
-    st.download_button(
-        "⬇️ Unduh Rekomendasi per Toko (CSV)",
-        acts.to_csv(index=False).encode("utf-8"),
-        file_name="rekomendasi_toko.csv",
-        mime="text/csv",
-    )
+    st.download_button("⬇️ Unduh Rekomendasi per Toko (CSV)",
+                       acts.to_csv(index=False).encode("utf-8"),
+                       file_name="rekomendasi_toko.csv", mime="text/csv")
 
-    divider()
     interpretasi(
-        "Ringkasan Prioritas Utama",
-        "1. <b>Amankan Musim Puncak:</b> Fokuskan stok & SDM pada Thanksgiving dan pekan Pra-Natal.<br>"
-        "2. <b>Jaga & Pulihkan Toko Kunci:</b> Prioritaskan pasokan toko kelas A dan audit toko yang menurun.<br>"
-        "3. <b>Gunakan Simulator:</b> Uji dampak skenario pada tab <b>🧮 Decision Simulator</b>."
+        "Fokus Utama Eksekusi",
+        "Prioritaskan kesiapan musim puncak (Thanksgiving & Desember), perlindungan stok "
+        "<strong>toko kelas A</strong>, serta audit pemulihan toko yang menurun. Untuk menguji "
+        "skenario angka dan target pemulihan, buka tab <strong>Decision Simulator</strong>."
     )
 
 # ============================================================================
