@@ -900,7 +900,7 @@ def build_decisions(df):
         D.append(dict(
             prio="Tinggi", area="Inventori & SDM",
             keputusan="Prioritaskan Stok & SDM Pekan Thanksgiving",
-            bukti=f"Rata-rata **{fmt_usd(tg_sales, 2)}/toko** (**{pct(tg_lift, 0, False)}** vs pekan biasa; **{pct(tg_loc, 0, False)}** vs ±4 pekan).",
+            bukti=f"Rata-rata**{fmt_usd(tg_sales, 2)}/toko** (**{pct(tg_lift, 0, False)}**vs pekan biasa; **{pct(tg_loc, 0, False)}** vs ±4 pekan).",
             aksi=[
                 "Pesan stok produk laris **3–4 pekan sebelumnya**.",
                 "Tambah jadwal staf dan kasir sementara saat pekan puncak.",
