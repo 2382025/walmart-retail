@@ -632,10 +632,22 @@ def fmt_usd(x, d=1):
     return f"${x:,.0f}"
 
 
+def money(value):
+    if value is None or pd.isna(value):
+        return "-"
+    return f"${value:,.0f}"
+
+
 def pct(x, d=1, sign=True):
     if x is None or pd.isna(x):
         return "-"
     return f"{x * 100:+.{d}f}%" if sign else f"{x * 100:.{d}f}%"
+
+
+def percent(value):
+    if value is None or pd.isna(value):
+        return "-"
+    return f"{value:+.2f}%"
 
 
 def interpretasi(judul, teks):
@@ -808,7 +820,6 @@ def fmt_date(d):
 def store_actions(ss, gr):
     m = ss.merge(gr[["Store", "Rata_Sebelum", "Rata_Terakhir", "G_last", "G_prev"]],
                  on="Store", how="left")
-    # Estimasi selisih pendapatan tahunan (disetahunkan * 52 pekan) dibanding tahun sebelumnya
     m["Selisih_Tahunan"] = (m["Rata_Terakhir"] - m["Rata_Sebelum"]) * 52
 
     def act(r):
@@ -1040,62 +1051,587 @@ def build_decisions(df):
     return sorted(D, key=lambda d: order[d["prio"]])
 
 
-def simulate(df, uplift_peak, recovery):
-    """Hitung simulasi skala dampak pendapatan beserta rincian asal angkanya.
+# ----------------------------------------------------------------------------
+# HELPER & HALAMAN DECISION SIMULATOR (TAB 6)
+# ----------------------------------------------------------------------------
+def prepare_decision_data(df):
+    """Menyiapkan data tanpa mengubah dataframe utama."""
+    d = df.copy()
+    required = ["Store", "Date", "Weekly_Sales"]
+    missing = [c for c in required if c not in d.columns]
+    if missing:
+        raise ValueError(f"Kolom berikut tidak ditemukan: {missing}")
 
-    Komponen perhitungan:
-      1. Pendapatan Nov-Des (per tahun):
-         Rata-rata total penjualan bulan November & Desember hanya pada tahun-tahun yang
-         memiliki data kedua bulan tersebut secara lengkap (pada dataset standar: 2010 dan 2011;
-         tahun 2012 berhenti di Oktober sehingga tidak ikut dirata-ratakan agar tidak bias).
-      2. Tambahan dari Kesiapan Musim Puncak:
-         Pendapatan Nov-Des (per tahun) * persentase kenaikan (slider 1).
-      3. Tambahan dari Pemulihan Toko Menurun:
-         Menghitung selisih rata-rata penjualan mingguan periode Feb-Okt pada toko yang mengalami
-         penurunan di tahun terakhir dibanding tahun sebelumnya, lalu disetahunkan (* 52 pekan)
-         untuk memperoleh total potensi pemulihan tahunan (gap), kemudian dikalikan persentase
-         pemulihan (slider 2).
-    """
-    # 1) Pendapatan Nov-Des dari tahun dengan data Nov & Des lengkap
-    full = sorted([
-        int(y) for y in df.Year.unique()
-        if {11, 12}.issubset(set(df.loc[df.Year == y, "Month"]))
+    d["Date"] = pd.to_datetime(d["Date"], errors="coerce")
+    d["Store"] = pd.to_numeric(d["Store"], errors="coerce")
+    d["Weekly_Sales"] = pd.to_numeric(d["Weekly_Sales"], errors="coerce")
+    d = d.dropna(subset=["Date", "Store", "Weekly_Sales"])
+
+    d["Store"] = d["Store"].astype(int)
+    d["Year"] = d["Date"].dt.year
+    d["Month"] = d["Date"].dt.month
+    return d.sort_values("Date")
+
+
+def calculate_abc(d):
+    """Menghitung klasifikasi ABC berdasarkan kontribusi sales."""
+    summary = (
+        d.groupby("Store")["Weekly_Sales"]
+        .sum()
+        .reset_index(name="Total_Sales")
+        .sort_values("Total_Sales", ascending=False)
+    )
+    total = summary["Total_Sales"].sum()
+    summary["Share"] = summary["Total_Sales"] / total
+    summary["Cumulative_Share"] = summary["Share"].cumsum()
+
+    # Kelas A: sampai dengan 70% kontribusi kumulatif; Kelas B: sampai dengan 90%; Kelas C: sisanya
+    summary["Class"] = np.select(
+        [
+            summary["Cumulative_Share"].shift(1, fill_value=0) < 0.70,
+            summary["Cumulative_Share"].shift(1, fill_value=0) < 0.90,
+        ],
+        ["A", "B"],
+        default="C",
+    )
+    return summary
+
+
+def calculate_declining_stores(d):
+    """Membandingkan rata-rata Weekly Sales Februari-Oktober 2012 dengan periode yang sama pada 2011."""
+    comparison = d[d["Year"].isin([2011, 2012]) & d["Month"].between(2, 10)].copy()
+    result = (
+        comparison.groupby(["Store", "Year"])["Weekly_Sales"]
+        .mean()
+        .unstack()
+    )
+    result = result.rename(columns={2011: "Sales_2011", 2012: "Sales_2012"}).reset_index()
+
+    if not {"Sales_2011", "Sales_2012"}.issubset(result.columns):
+        return pd.DataFrame()
+
+    result = result.dropna(subset=["Sales_2011", "Sales_2012"])
+    result["Growth"] = (
+        (result["Sales_2012"] - result["Sales_2011"])
+        / result["Sales_2011"].replace(0, np.nan)
+    )
+    result["Gap_Per_Week"] = (result["Sales_2011"] - result["Sales_2012"]).clip(lower=0)
+    result["Status"] = np.where(result["Growth"] < 0, "Menurun", "Stabil / Meningkat")
+    return result.sort_values("Growth")
+
+
+def scenario_table(baseline, percentages):
+    rows = []
+    for name, rate in percentages.items():
+        additional = baseline * rate
+        rows.append({
+            "Skenario": name,
+            "Asumsi Kenaikan": rate * 100,
+            "Potensi Tambahan": additional,
+            "Simulasi Penjualan": baseline + additional,
+        })
+    return pd.DataFrame(rows)
+
+
+def kpi_status(actual, target, higher_is_better=True):
+    """Menentukan status KPI berdasarkan target."""
+    if pd.isna(actual) or pd.isna(target):
+        return "Belum tersedia"
+    achieved = actual >= target if higher_is_better else actual <= target
+    return "Tercapai" if achieved else "Belum tercapai"
+
+
+def render_decision_simulator(df_all):
+    d = prepare_decision_data(df_all)
+
+    st.markdown("### 🧮 Decision Simulator & Implementation")
+    st.markdown(
+        "Simulasi ini membantu melihat potensi dampak dari **empat keputusan bisnis utama Walmart** "
+        "serta indikator (KPI) yang dapat digunakan untuk mengevaluasi hasilnya setelah diterapkan."
+    )
+
+    st.info(
+        "ℹ️ Seluruh simulasi merupakan **skenario hipotetis** berdasarkan data historis dan asumsi "
+        "pengguna. Hasilnya merupakan gambaran potensi pendapatan (bukan laba bersih) dan bukan "
+        "prediksi atau jaminan kenaikan penjualan."
+    )
+
+    # Data pendukung
+    abc = calculate_abc(d)
+    declining = calculate_declining_stores(d)
+    total_stores = d["Store"].nunique()
+    average_weekly_network = d.groupby("Date")["Weekly_Sales"].sum().mean()
+
+    sim_tabs = st.tabs([
+        "1. Thanksgiving",
+        "2. Persiapan Natal",
+        "3. Prioritas Toko A",
+        "4. Perbaikan Toko",
+        "5. KPI Monitoring",
     ])
-    peak = df[df.Month.isin([11, 12]) & df.Year.isin(full)]
-    per_year_peak = peak.groupby("Year").Weekly_Sales.sum() if len(full) else pd.Series(dtype=float)
-    peak_rev = per_year_peak.mean() if len(full) else np.nan
-    peak_gain = peak_rev * uplift_peak if pd.notna(peak_rev) else np.nan
 
-    # 2) Selisih penjualan toko menurun (periode Feb-Okt, disetahunkan * 52 pekan)
-    gr = store_growth(df)
-    ys = gr.attrs.get("years", [])
-    dec = gr[gr.G_last < 0].copy()
-    if len(dec):
-        dec["Selisih_Mingguan"] = dec["Rata_Sebelum"] - dec["Rata_Terakhir"]
-        dec["Gap_Tahunan"] = dec["Selisih_Mingguan"] * 52
-        dec = dec.sort_values("Gap_Tahunan", ascending=False)
-        gap = dec["Gap_Tahunan"].sum()
-        # Selisih murni pada periode amatan Feb-Okt (~39 pekan) sebagai pembanding tanpa proyeksi 52 pekan
-        n_weeks_core = int(df[(df["Year"] == ys[-1]) & (df["Month"].between(2, 10))]["Date"].nunique())
-        gap_observed = (dec["Selisih_Mingguan"] * n_weeks_core).sum()
-    else:
-        gap = 0.0
-        gap_observed = 0.0
-        n_weeks_core = 0
+    # ========================================================
+    # SUB-TAB 1 - THANKSGIVING
+    # ========================================================
+    with sim_tabs[0]:
+        st.markdown("#### 1. Persiapan Thanksgiving")
+        st.markdown(
+            "**Tujuan keputusan:** meningkatkan kesiapan persediaan, tenaga kerja, "
+            "dan promosi sebelum periode Thanksgiving."
+        )
 
-    gap_gain = gap * recovery
+        thanksgiving_dates = pd.to_datetime(["2010-11-26", "2011-11-25"])
+        thanksgiving = d[d["Date"].isin(thanksgiving_dates)]
 
-    info = {
-        "full_years": full,
-        "per_year_peak": {int(k): float(v) for k, v in per_year_peak.items()},
-        "years_cmp": (int(ys[-2]), int(ys[-1])) if len(ys) >= 2 else (None, None),
-        "n_declining": int(len(dec)),
-        "n_total_stores": int(len(gr)),
-        "gap_observed": float(gap_observed),
-        "n_weeks_core": n_weeks_core,
-        "declining_df": dec[["Store", "Rata_Sebelum", "Rata_Terakhir", "G_last", "Gap_Tahunan"]] if len(dec) else pd.DataFrame(),
-    }
-    return peak_rev, peak_gain, gap, gap_gain, info
+        if thanksgiving.empty:
+            st.warning("Data pekan Thanksgiving tidak ditemukan. Periksa kembali format tanggal dataset.")
+        else:
+            thanksgiving_week = thanksgiving.groupby("Date")["Weekly_Sales"].sum()
+            baseline = thanksgiving_week.mean()
+            baseline_per_store = baseline / total_stores
+
+            st.markdown("##### Bukti dari data historis")
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Rata-rata penjualan jaringan", money(baseline))
+            c2.metric("Rata-rata per toko", money(baseline_per_store))
+            c3.metric("Jumlah pekan teramati", len(thanksgiving_week))
+            st.caption(
+                "Baseline dihitung dari rata-rata total penjualan seluruh toko pada pekan "
+                "Thanksgiving 2010 (26 Nov) dan 2011 (25 Nov)."
+            )
+
+            divider()
+            st.markdown("##### Rencana pelaksanaan")
+            st.markdown(
+                "1. **3–4 minggu sebelumnya:** menganalisis kategori produk dengan penjualan tinggi.\n"
+                "2. **2–3 minggu sebelumnya:** memesan stok tambahan dan mengatur distribusi.\n"
+                "3. **1 minggu sebelumnya:** menambah jadwal staf, kasir, dan memastikan kesiapan stok.\n"
+                "4. **Minggu Thanksgiving:** memantau penjualan dan ketersediaan produk setiap hari."
+            )
+
+            divider()
+            st.markdown("##### Simulasi potensi dampak")
+            uplift = st.slider(
+                "Asumsi kenaikan penjualan Thanksgiving (%)",
+                min_value=0.0, max_value=15.0, value=5.0, step=0.5,
+                key="thanksgiving_uplift",
+            )
+
+            additional = baseline * uplift / 100
+            simulated = baseline + additional
+
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Baseline", money(baseline))
+            c2.metric("Potensi tambahan", money(additional), delta=f"{uplift:+.1f}%")
+            c3.metric("Simulasi penjualan", money(simulated))
+
+            scenarios = scenario_table(
+                baseline,
+                {"Konservatif": 0.03, "Moderat": 0.05, "Optimistis": 0.08},
+            )
+            fig = px.bar(
+                scenarios, x="Skenario", y="Simulasi Penjualan", color="Skenario",
+                title="Perbandingan Skenario Thanksgiving",
+                text_auto=",.0f",
+                color_discrete_sequence=[WALMART_GREY, CHART_BLUE, WALMART_YELLOW],
+            )
+            show(fig, 380)
+
+            st.markdown("##### KPI keberhasilan")
+            st.markdown(
+                "- Pertumbuhan penjualan Thanksgiving dibandingkan pekan Thanksgiving tahun sebelumnya.\n"
+                "- Tambahan penjualan dibandingkan baseline historis.\n"
+                "- Stock-out rate dan service level sebagai KPI operasional tambahan."
+            )
+            st.caption("Stock-out rate dan service level belum dapat dihitung dari dataset penjualan.")
+
+    # ========================================================
+    # SUB-TAB 2 - CHRISTMAS
+    # ========================================================
+    with sim_tabs[1]:
+        st.markdown("#### 2. Persiapan Menjelang Natal")
+        st.markdown(
+            "**Tujuan keputusan:** mempersiapkan persediaan, kapasitas gudang, tenaga kerja, "
+            "dan promosi sebelum lonjakan penjualan November–Desember."
+        )
+
+        seasonal = d[d["Month"].isin([11, 12])].copy()
+        yearly_seasonal = (
+            seasonal.groupby("Year")["Weekly_Sales"]
+            .sum()
+            .reset_index(name="Sales_Nov_Dec")
+        )
+
+        month_check = seasonal.groupby("Year")["Month"].nunique()
+        complete_years = month_check[month_check == 2].index
+        yearly_seasonal = yearly_seasonal[yearly_seasonal["Year"].isin(complete_years)].copy()
+
+        if yearly_seasonal.empty:
+            st.warning("Tidak ditemukan periode November-Desember yang lengkap.")
+        else:
+            baseline = yearly_seasonal["Sales_Nov_Dec"].mean()
+
+            st.markdown("##### Bukti dari data historis")
+            c1, c2 = st.columns(2)
+            c1.metric("Rata-rata penjualan Nov–Des", money(baseline))
+            c2.metric("Tahun pembanding", ", ".join(yearly_seasonal["Year"].astype(str)))
+
+            yearly_seasonal["Tahun"] = yearly_seasonal["Year"].astype(str)
+            fig = px.bar(
+                yearly_seasonal, x="Tahun", y="Sales_Nov_Dec",
+                title="Penjualan November–Desember per Tahun",
+                text_auto=",.0f",
+                color_discrete_sequence=[CHART_BLUE],
+            )
+            show(fig, 360)
+
+            divider()
+            st.markdown("##### Rencana pelaksanaan")
+            st.markdown(
+                "1. **Awal November:** menyusun kalender promosi pra-Natal dan memetakan kebutuhan stok.\n"
+                "2. **Pertengahan November:** mengamankan kapasitas gudang dan jadwal tenaga kerja.\n"
+                "3. **Akhir November:** menyiapkan stok cadangan untuk toko dengan kontribusi tinggi.\n"
+                "4. **Desember:** memantau penjualan dan melakukan penyesuaian distribusi.\n"
+                "5. **Januari:** mengevaluasi sisa persediaan dan menyesuaikan pemesanan setelah musim puncak."
+            )
+
+            divider()
+            st.markdown("##### Simulasi potensi dampak")
+            uplift = st.slider(
+                "Asumsi kenaikan penjualan November–Desember (%)",
+                min_value=0.0, max_value=15.0, value=3.0, step=0.5,
+                key="christmas_uplift",
+            )
+
+            additional = baseline * uplift / 100
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Baseline", money(baseline))
+            c2.metric("Potensi tambahan", money(additional), delta=f"{uplift:+.1f}%")
+            c3.metric("Simulasi penjualan", money(baseline + additional))
+
+            st.markdown("##### KPI keberhasilan")
+            st.markdown(
+                "- Pertumbuhan total penjualan November–Desember.\n"
+                "- Pertumbuhan penjualan per toko.\n"
+                "- Fill rate atau tingkat pemenuhan pesanan.\n"
+                "- Jam lembur tenaga kerja.\n"
+                "- Ketersediaan stok sebelum periode pra-Natal."
+            )
+            st.caption("Fill rate, jam lembur, dan ketersediaan stok membutuhkan data operasional tambahan.")
+
+    # ========================================================
+    # SUB-TAB 3 - CLASS A STORES
+    # ========================================================
+    with sim_tabs[2]:
+        st.markdown("#### 3. Prioritas Toko Kelas A")
+        st.markdown(
+            "**Tujuan keputusan:** memprioritaskan alokasi sumber daya pada toko yang "
+            "memiliki kontribusi penjualan terbesar."
+        )
+
+        class_a = abc[abc["Class"] == "A"].sort_values("Total_Sales", ascending=False).copy()
+        class_a_sales = class_a["Total_Sales"].sum()
+        class_a_share = class_a_sales / abc["Total_Sales"].sum()
+
+        st.markdown("##### Bukti dari data historis")
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Jumlah toko kelas A", len(class_a))
+        c2.metric("Kontribusi penjualan", f"{class_a_share:.1%}")
+        c3.metric("Total toko", total_stores)
+
+        class_a["Toko"] = "Toko " + class_a["Store"].astype(str)
+        fig = px.bar(
+            class_a, x="Toko", y="Total_Sales",
+            title="Total Penjualan Toko Kelas A",
+            text_auto=",.0f",
+            color_discrete_sequence=[CHART_BLUE],
+        )
+        fig.update_xaxes(type="category")
+        show(fig, 380)
+
+        divider()
+        st.markdown("##### Rencana pelaksanaan")
+        st.markdown(
+            "1. Memprioritaskan toko kelas A dalam perencanaan distribusi ketika persediaan terbatas.\n"
+            "2. Memantau penjualan dan pola permintaan setiap minggu.\n"
+            "3. Menetapkan target layanan lebih tinggi untuk toko A.\n"
+            "4. Mengidentifikasi toko kelas A yang mulai mengalami penurunan penjualan."
+        )
+
+        divider()
+        st.markdown("##### Simulasi potensi dampak")
+        uplift = st.slider(
+            "Asumsi kenaikan penjualan toko kelas A (%)",
+            min_value=0.0, max_value=15.0, value=3.0, step=0.5,
+            key="class_a_uplift",
+        )
+
+        baseline = average_weekly_network * class_a_share
+        additional = baseline * uplift / 100
+
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Baseline kelas A / pekan", money(baseline))
+        c2.metric("Potensi tambahan / pekan", money(additional), delta=f"{uplift:+.1f}%")
+        c3.metric("Simulasi penjualan / pekan", money(baseline + additional))
+        st.caption(
+            "Simulasi menggunakan kontribusi kelas A historis sebagai proporsi baseline "
+            "rata-rata penjualan mingguan jaringan."
+        )
+
+        st.markdown("##### KPI keberhasilan")
+        st.markdown(
+            "- Pertumbuhan penjualan toko kelas A.\n"
+            "- Kontribusi kelas A terhadap total penjualan.\n"
+            "- Jumlah toko kelas A yang mencapai target penjualan.\n"
+            "- Stock-out rate.\n"
+            "- Kepuasan pelanggan."
+        )
+        st.caption("KPI stock-out dan kepuasan pelanggan membutuhkan data operasional tambahan.")
+
+    # ========================================================
+    # SUB-TAB 4 - DECLINING STORES
+    # ========================================================
+    with sim_tabs[3]:
+        st.markdown("#### 4. Perbaikan Toko yang Mengalami Penurunan")
+        st.markdown(
+            "**Tujuan keputusan:** mengidentifikasi toko yang mengalami penurunan dan "
+            "menyusun target pemulihan penjualan."
+        )
+
+        if declining.empty:
+            st.warning("Data pembanding Februari–Oktober 2011 dan 2012 tidak tersedia secara lengkap.")
+        else:
+            declining_only = declining[declining["Growth"] < 0].copy()
+
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Jumlah toko menurun", len(declining_only))
+            c2.metric(
+                "Penurunan terdalam",
+                percent(declining_only["Growth"].min() * 100) if not declining_only.empty else "-",
+            )
+            c3.metric("Toko yang dibandingkan", len(declining))
+
+            plot_dec = declining.copy()
+            plot_dec["Toko"] = plot_dec["Store"].astype(str)
+            plot_dec["Pertumbuhan"] = plot_dec["Growth"] * 100
+            fig = px.bar(
+                plot_dec, x="Toko", y="Pertumbuhan", color="Status",
+                title="Pertumbuhan Penjualan Feb–Okt 2012 vs 2011 (%)",
+                labels={"Pertumbuhan": "Pertumbuhan (%)", "Toko": "Toko"},
+                color_discrete_map={"Menurun": WALMART_RED, "Stabil / Meningkat": CHART_BLUE},
+            )
+            fig.add_hline(y=0, line_dash="dash", line_color=INK)
+            fig.update_xaxes(type="category", tickangle=-90)
+            show(fig, 380)
+
+            st.markdown("##### Daftar toko yang perlu dievaluasi")
+            display = declining_only.copy()
+            display["Growth"] = display["Growth"] * 100
+            table(
+                display[["Store", "Sales_2011", "Sales_2012", "Growth"]],
+                column_config={
+                    "Store": st.column_config.NumberColumn("Toko"),
+                    "Sales_2011": st.column_config.NumberColumn("Rata-rata 2011 ($)", format="$%.0f"),
+                    "Sales_2012": st.column_config.NumberColumn("Rata-rata 2012 ($)", format="$%.0f"),
+                    "Growth": st.column_config.NumberColumn("Pertumbuhan (%)", format="%.2f"),
+                },
+            )
+
+            divider()
+            st.markdown("##### Rencana pelaksanaan")
+            st.markdown(
+                "1. Mengidentifikasi toko dengan penurunan terbesar.\n"
+                "2. Memeriksa stok, variasi produk, harga, dan kondisi lokal.\n"
+                "3. Membandingkan toko menurun dengan toko sejenis yang mengalami pertumbuhan.\n"
+                "4. Menjalankan tindakan perbaikan secara bertahap.\n"
+                "5. Memantau hasil selama dua kuartal."
+            )
+
+            divider()
+            st.markdown("##### Simulasi potensi pemulihan")
+            s_rec1, s_rec2 = st.columns(2)
+            recovery = s_rec1.slider(
+                "Persentase penurunan yang diasumsikan berhasil dipulihkan (%)",
+                min_value=0, max_value=100, value=50, step=5,
+                key="store_recovery",
+            )
+            weeks = s_rec2.number_input(
+                "Jumlah minggu untuk estimasi periode pembanding",
+                min_value=1, max_value=52, value=39, step=1,
+                key="store_recovery_weeks",
+            )
+
+            total_gap = declining_only["Gap_Per_Week"].sum() * weeks
+            potential_recovery = total_gap * recovery / 100
+
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Estimasi selisih penjualan", money(total_gap))
+            c2.metric("Potensi pemulihan", money(potential_recovery), delta=f"{recovery}%")
+            c3.metric("Sisa selisih", money(total_gap - potential_recovery))
+            st.caption(
+                "Estimasi menggunakan selisih rata-rata penjualan mingguan 2011 dan 2012 pada "
+                "toko yang menurun, dikalikan jumlah minggu yang dipilih (default 39 minggu = "
+                "periode Feb–Okt). Ini bukan penjualan aktual atau jaminan pemulihan."
+            )
+
+            st.markdown("##### KPI keberhasilan")
+            st.markdown(
+                "- Pertumbuhan penjualan toko setelah perbaikan.\n"
+                "- Persentase pemulihan selisih penjualan.\n"
+                "- Jumlah toko yang kembali mencapai pertumbuhan positif.\n"
+                "- Ketersediaan produk.\n"
+                "- Jumlah pengunjung toko."
+            )
+            st.caption("Jumlah pengunjung dan ketersediaan produk memerlukan data tambahan.")
+
+    # ========================================================
+    # SUB-TAB 5 - KPI MONITORING
+    # ========================================================
+    with sim_tabs[4]:
+        st.markdown("#### 5. KPI Monitoring dan Evaluasi")
+        st.markdown(
+            "Bagian ini digunakan untuk menilai apakah keputusan bisnis berhasil setelah diterapkan. "
+            "KPI penjualan dapat dihitung dari dataset, sedangkan KPI operasional dapat dimasukkan "
+            "melalui data tambahan."
+        )
+
+        st.markdown("##### A. KPI yang tersedia dari dataset")
+        kpi_sales = (
+            d.groupby("Year")
+            .agg(
+                Total_Sales=("Weekly_Sales", "sum"),
+                Average_Weekly=("Weekly_Sales", "mean"),
+                Number_of_Stores=("Store", "nunique"),
+            )
+            .reset_index()
+        )
+        table(
+            kpi_sales,
+            column_config={
+                "Year": st.column_config.NumberColumn("Tahun", format="%d"),
+                "Total_Sales": st.column_config.NumberColumn("Total Penjualan ($)", format="$%.0f"),
+                "Average_Weekly": st.column_config.NumberColumn("Rata-rata / Toko / Pekan ($)", format="$%.0f"),
+                "Number_of_Stores": st.column_config.NumberColumn("Jumlah Toko"),
+            },
+        )
+
+        st.markdown("##### B. KPI setelah implementasi")
+        st.info(
+            "Unggah data monitoring aktual setelah keputusan diterapkan. Data ini tidak tersedia "
+            "dalam berkas historis Walmart_Cleaned.csv."
+        )
+
+        with st.expander("📄 Lihat format kolom CSV monitoring yang disarankan", expanded=False):
+            st.markdown(
+                "Gunakan satu baris untuk setiap toko pada setiap minggu dengan kolom berikut:\n"
+                "- `Date`, `Store`, `Weekly_Sales` *(kolom wajib)*\n"
+                "- `Stockout_Rate`, `Fill_Rate`, `Overtime_Hours`, `Customer_Satisfaction`, "
+                "`Inventory_Turnover`, `Foot_Traffic` *(kolom operasional tambahan)*"
+            )
+
+        uploaded_kpi = st.file_uploader(
+            "Unggah file KPI aktual (CSV)",
+            type=["csv"],
+            key="actual_kpi_upload",
+        )
+
+        if uploaded_kpi is not None:
+            actual_kpi = pd.read_csv(uploaded_kpi)
+            required_kpi = ["Date", "Store", "Weekly_Sales"]
+            missing_kpi = [c for c in required_kpi if c not in actual_kpi.columns]
+
+            if missing_kpi:
+                st.error(f"Kolom wajib belum tersedia: {missing_kpi}")
+            else:
+                actual_kpi["Date"] = pd.to_datetime(actual_kpi["Date"], errors="coerce")
+                actual_kpi["Weekly_Sales"] = pd.to_numeric(actual_kpi["Weekly_Sales"], errors="coerce")
+                actual_kpi = actual_kpi.dropna(subset=["Date", "Weekly_Sales"])
+
+                st.success(f"Berhasil membaca {len(actual_kpi):,} baris data monitoring.")
+
+                st.markdown("###### Penjualan aktual")
+                actual_total = actual_kpi["Weekly_Sales"].sum()
+                st.metric("Total penjualan aktual", money(actual_total))
+
+                actual_kpi["Period"] = actual_kpi["Date"].dt.to_period("W").astype(str)
+                weekly_actual = (
+                    actual_kpi.groupby("Period")["Weekly_Sales"]
+                    .sum()
+                    .reset_index()
+                )
+                fig = px.line(
+                    weekly_actual, x="Period", y="Weekly_Sales",
+                    title="Perkembangan Penjualan Setelah Implementasi",
+                    markers=True,
+                    color_discrete_sequence=[CHART_BLUE],
+                )
+                show(fig, 360)
+
+                operational_kpis = {
+                    "Stockout_Rate": ("Stock-out Rate (%)", False),
+                    "Fill_Rate": ("Fill Rate (%)", True),
+                    "Overtime_Hours": ("Jam Lembur", False),
+                    "Customer_Satisfaction": ("Kepuasan Pelanggan", True),
+                    "Inventory_Turnover": ("Inventory Turnover", True),
+                    "Foot_Traffic": ("Jumlah Pengunjung", True),
+                }
+                available = [col for col in operational_kpis if col in actual_kpi.columns]
+
+                if available:
+                    st.markdown("###### Hasil KPI operasional aktual")
+                    rows = []
+                    for col in available:
+                        actual_kpi[col] = pd.to_numeric(actual_kpi[col], errors="coerce")
+                        rows.append({
+                            "KPI": operational_kpis[col][0],
+                            "Nilai Aktual": actual_kpi[col].mean(),
+                        })
+                    table(
+                        pd.DataFrame(rows),
+                        column_config={
+                            "Nilai Aktual": st.column_config.NumberColumn("Nilai Aktual", format="%.2f"),
+                        },
+                    )
+                else:
+                    st.warning(
+                        "Data operasional belum tersedia. Unggah kolom KPI tambahan untuk "
+                        "mengevaluasi kinerja operasional."
+                    )
+
+                divider()
+                st.markdown("##### D. Unduh hasil monitoring")
+                st.download_button(
+                    "⬇️ Unduh Data KPI",
+                    data=actual_kpi.to_csv(index=False).encode("utf-8-sig"),
+                    file_name="walmart_kpi_monitoring.csv",
+                    mime="text/csv",
+                )
+        else:
+            st.warning(
+                "Belum ada data implementasi aktual. Status keberhasilan keputusan belum dapat "
+                "ditentukan hanya dari simulasi."
+            )
+
+        divider()
+        st.markdown("##### C. Cara menentukan keberhasilan")
+        st.markdown(
+            "Keputusan dapat dinilai berhasil apabila KPI aktual mencapai target yang sudah "
+            "ditetapkan dan hasilnya dibandingkan dengan baseline yang sebanding, misalnya:\n"
+            "- Pertumbuhan penjualan mencapai target.\n"
+            "- Kontribusi penjualan toko kelas A tetap terjaga.\n"
+            "- Penurunan toko menunjukkan pemulihan.\n"
+            "- Stock-out berkurang dan fill rate meningkat."
+        )
+        st.caption(
+            "Target KPI operasional harus ditentukan berdasarkan data internal Walmart, bukan "
+            "diasumsikan sebagai hasil historis dataset ini."
+        )
+
+    divider()
+    catatan(
+        "Simulasi menunjukkan potensi tambahan penjualan, bukan laba bersih. Dataset historis "
+        "Walmart hanya mencakup 2010–2012 dan tidak memuat biaya, margin, maupun data operasional persediaan."
+    )
 
 
 # ----------------------------------------------------------------------------
@@ -1132,8 +1668,8 @@ with st.sidebar:
     with st.expander("🔎 Filter Data", expanded=True):
         sel_years = st.multiselect("Tahun", years_all, default=years_all)
         sel_stores = st.multiselect("Toko", stores_all, default=stores_all)
-        st.caption("Filter berlaku untuk tab 1–4. Tab **Pusat Keputusan** selalu menggunakan "
-                   "seluruh data agar rekomendasi stabil.")
+        st.caption("Filter berlaku untuk tab 1–4. Tab **Pusat Keputusan** dan **Decision Simulator** "
+                   "selalu menggunakan seluruh data agar rekomendasi dan baseline stabil.")
 
     with st.expander("🗓️ Cakupan Dataset", expanded=False):
         cov_txt = "\n".join(
@@ -1151,14 +1687,14 @@ if df.empty:
 st.sidebar.markdown("---")
 st.sidebar.caption(f"🛒 **Data aktif:** {len(df):,} baris · "
                    f"{df.Store.nunique()} toko · {df.Year.nunique()} tahun")
-st.sidebar.caption("Save Money. Live Better. · Walmart BI v2.4")
+st.sidebar.caption("Save Money. Live Better. · Walmart BI v2.5")
 
 # ----------------------------------------------------------------------------
 # TAB
 # ----------------------------------------------------------------------------
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "📊 Ringkasan", "🏬 Analisis Toko", "📅 Musiman & Hari Libur",
-    "🌡️ Faktor Eksternal", "🎯 Pusat Keputusan"])
+    "🌡️ Faktor Eksternal", "🎯 Pusat Keputusan", "🧮 Decision Simulator"])
 
 # ============================================================================
 # TAB 1 — RINGKASAN EKSEKUTIF
@@ -1532,7 +2068,7 @@ with tab5:
             f"ℹ️ Filter sidebar sedang aktif ({len(sel_stores)} dari {len(stores_all)} toko, "
             f"{len(sel_years)} dari {len(years_all)} tahun), namun seluruh perhitungan pada tab "
             f"**Pusat Keputusan** tetap menggunakan data lengkap ({len(stores_all)} toko, "
-            f"{years_all[0]}–{years_all[-1]}) agar rekomendasi dan skala prioritas tetap stabil."
+            f"{years_all[0]}–{years_all[-1]}) agar rekomendasi tetap stabil."
         )
 
     with st.expander("📘 Metodologi Penyusunan Keputusan", expanded=False):
@@ -1602,75 +2138,18 @@ with tab5:
                        file_name="rekomendasi_toko.csv", mime="text/csv")
 
     divider()
-    st.markdown("#### 🧮 Simulasi Dampak Keputusan (What-If)")
-    st.markdown(
-        "Simulasi berikut memberikan gambaran skala dampak apabila keputusan yang telah direkomendasikan "
-        "dijalankan. Perlu ditegaskan bahwa simulasi ini mengukur **pendapatan**, "
-        "bukan laba, karena dataset tidak memuat informasi biaya atau margin."
-    )
-
-    s1, s2 = st.columns(2)
-    up = s1.slider("Kenaikan penjualan Nov–Des dari kesiapan stok dan staf yang lebih baik (%)",
-                   min_value=0.0, max_value=10.0, value=3.0, step=0.5)
-    rec = s2.slider("Persentase penurunan toko yang berhasil dipulihkan (%)",
-                    min_value=0, max_value=100, value=50, step=5)
-    peak_rev, peak_gain, gap, gap_gain, sim_info = simulate(df_all, up / 100, rec / 100)
-    r1, r2, r3 = st.columns(3)
-    r1.metric("Pendapatan Nov–Des (per tahun)", fmt_usd(peak_rev),
-              help="Rata-rata total penjualan November–Desember pada tahun dengan data Nov–Des lengkap (2010 & 2011).")
-    r2.metric("Tambahan dari Kesiapan Musim Puncak", fmt_usd(peak_gain),
-              help=f"Dihitung dari {fmt_usd(peak_rev, 2)} × {up:.1f}%.")
-    r3.metric("Tambahan dari Pemulihan Toko Menurun", fmt_usd(gap_gain),
-              help=f"Dihitung dari {rec}% × total selisih tahunan toko menurun ({fmt_usd(gap, 2)}).")
-
-    with st.expander("🔍 Rincian & Asal Angka Simulasi", expanded=False):
-        yr_list = ", ".join(str(y) for y in sim_info["full_years"]) or "-"
-        yr_detail = ", ".join(f"{y}: **{fmt_usd(v, 2)}**" for y, v in sim_info["per_year_peak"].items()) or "-"
-        y_prev_s, y_last_s = sim_info["years_cmp"]
-        st.markdown(
-            f"1. **Pendapatan Nov–Des (per tahun) = `{fmt_usd(peak_rev, 2)}`**\n"
-            f"   - Diambil dari rata-rata total penjualan bulan November dan Desember pada tahun yang datanya lengkap (**{yr_list}**).\n"
-            f"   - Rincian per tahun: {yr_detail}.\n"
-            f"   - Tahun 2012 tidak ikut dirata-ratakan karena catatan data berakhir pada Oktober 2012.\n"
-            f"2. **Tambahan dari Kesiapan Musim Puncak = `{fmt_usd(peak_gain, 2)}`**\n"
-            f"   - Rumus: `Pendapatan Nov–Des × Kenaikan (%)` = `{fmt_usd(peak_rev, 2)} × {up:.1f}%`.\n"
-            f"3. **Tambahan dari Pemulihan Toko Menurun = `{fmt_usd(gap_gain, 2)}`**\n"
-            f"   - Pada periode yang sebanding (Feb–Okt), terdapat **{sim_info['n_declining']} dari {sim_info['n_total_stores']} toko** "
-            f"yang rata-rata penjualan mingguannya turun di tahun **{y_last_s}** dibanding **{y_prev_s}**.\n"
-            f"   - Akumulasi selisih penjualan selama **{sim_info['n_weeks_core']} pekan** amatan Feb–Okt adalah **`{fmt_usd(sim_info['gap_observed'], 2)}`**, "
-            f"yang jika disetahunkan (`× 52 pekan`) setara dengan potensi selisih **`{fmt_usd(gap, 2)}`** per tahun.\n"
-            f"   - Dengan asumsi pemulihan sebesar **{rec}%**, tambahan pendapatannya menjadi `{fmt_usd(gap, 2)} × {rec}% = {fmt_usd(gap_gain, 2)}`."
-        )
-        if not sim_info["declining_df"].empty:
-            dec_view = sim_info["declining_df"].copy()
-            dec_view["Store"] = "Toko " + dec_view["Store"].astype(int).astype(str)
-            dec_view["G_last"] *= 100
-            table(
-                dec_view,
-                column_config={
-                    "Store": st.column_config.TextColumn("Toko Menurun"),
-                    "Rata_Sebelum": st.column_config.NumberColumn(f"Rata2/pekan {y_prev_s} ($)", format="$%.0f"),
-                    "Rata_Terakhir": st.column_config.NumberColumn(f"Rata2/pekan {y_last_s} ($)", format="$%.0f"),
-                    "G_last": st.column_config.NumberColumn("Pertumbuhan (%)", format="%.1f"),
-                    "Gap_Tahunan": st.column_config.NumberColumn("Selisih Disetahunkan ($)", format="$%.0f"),
-                },
-            )
-
-    interpretasi(
-        "Interpretasi",
-        "Angka simulasi di atas merupakan gambaran skala prioritas, bukan "
-        "ramalan. Tujuannya adalah membantu stakeholder memahami besaran dampak "
-        "relatif antar keputusan, sehingga alokasi perhatian dan sumber daya dapat "
-        "diprioritaskan secara lebih rasional."
-    )
-
-    divider()
     st.markdown("#### Kesimpulan")
     st.markdown(
         "Berdasarkan seluruh analisis, **prioritas utama "
         "terletak pada pengelolaan musim puncak (Thanksgiving dan Desember), perlindungan "
         "toko kelas A, serta pemulihan toko yang menurun**. Faktor eksternal seperti suhu "
         "dan pengangguran berperan sebagai sinyal pendukung, bukan penentu utama. "
-        "Rekomendasi ini bersifat indikatif dan sebaiknya dilengkapi dengan data biaya, "
-        "margin, dan konteks operasional sebelum diimplementasikan secara penuh."
+        "Untuk melihat simulasi dampak skenario serta evaluasi KPI, silakan buka tab "
+        "**🧮 Decision Simulator**."
     )
+
+# ============================================================================
+# TAB 6 — DECISION SIMULATOR & IMPLEMENTATION
+# ============================================================================
+with tab6:
+    render_decision_simulator(df_all)
