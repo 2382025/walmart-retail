@@ -1548,7 +1548,7 @@ def render_decision_simulator(df_all):
     st.markdown(
         "Simulasi ini membantu melihat potensi dampak dari **empat keputusan bisnis utama Walmart** "
         "serta indikator (KPI) yang dapat digunakan untuk mengevaluasi hasilnya setelah diterapkan."
-        "ℹ️ Seluruh simulasi merupakan **skenario hipotetis** berdasarkan data historis dan asumsi "
+        "Seluruh simulasi merupakan **skenario hipotetis** berdasarkan data historis dan asumsi "
         "pengguna. Hasilnya merupakan gambaran potensi pendapatan (bukan laba bersih) dan bukan "
         "prediksi atau jaminan kenaikan penjualan."
     )
@@ -2289,7 +2289,7 @@ with tab4:
         "Interpretasi",
         "Nilai korelasi yang rendah menunjukkan bahwa faktor eksternal bukan penentu utama "
         "penjualan. Faktor internal—seperti identitas toko dan pekan dalam "
-        "tahun—lebih menentukan, sebagaimana akan ditunjukkan pada tab Pusat Keputusan."
+        "tahun lebih menentukan, sebagaimana akan ditunjukkan pada tab Pusat Keputusan."
     )
 
     catatan(
@@ -2315,7 +2315,7 @@ with tab5:
             f"**data lengkap** ({len(stores_all)} toko, {years_all[0]}–{years_all[-1]}) agar stabil."
         )
 
-    with st.expander("📘 Metodologi Penyusunan Keputusan", expanded=False):
+    with st.expander("Metodologi Penyusunan Keputusan", expanded=False):
         st.markdown(
             "- **Klasifikasi ABC:** Pengelompokan kontribusi penjualan (Pareto 70% / 90%).\n"
             "- **Pertumbuhan YoY:** Perbandingan periode sebanding **Feb–Okt** (menghindari bias 2012).\n"
