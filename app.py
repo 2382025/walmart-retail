@@ -43,19 +43,18 @@ DARK_MODE = bool(st.session_state["dark_mode"])
 PALETTE_LIGHT = dict(
     bg1="#F8FAFD", bg2="#F1F6FB", glow1="#EAF4FC", glow2="#FFF5D6",
     sidebar_bg="#FFFFFF", surface="#FFFFFF", surface_2="#F8FAFD", input_bg="#FFFFFF",
-    border="#E2E8F0", border_strong="#CBD5E1",
-    text="#1E293B", muted="#475569", subtle="#64748B",
+    border="#E6ECF3", border_strong="#CBD5E0",
+    text="#2E2F32", muted="#4A5568", subtle="#64748B",
     heading="#041E42", accent_text="#0071CE", accent_fill="#0071CE",
-    shadow="rgba(4, 30, 66, 0.06)", header_bg="rgba(255, 255, 255, 0.90)", hero_border="transparent",
+    shadow="rgba(4, 30, 66, 0.05)", header_bg="rgba(255, 255, 255, 0.85)", hero_border="transparent",
     interp_bg1="#EAF4FC", interp_bg2="#F5FAFE", interp_text="#1A2B4A", interp_title="#0065BA",
     note_bg1="#FFF8E1", note_bg2="#FFF3C4", note_text="#5C4400", note_title="#8A5A00",
-    tab_text="#334155", tab_hover_bg="#EAF4FC", tab_active_bg="#EAF4FC", tab_active_text="#0065BA",
-    scroll_track="#F1F5F9", scroll_thumb="#78B9E7", hr="#CBD5E1",
+    tab_text="#64748B", tab_hover_bg="#F8FAFD", tab_active_bg="#EAF4FC", tab_active_text="#0065BA",
+    scroll_track="#F1F5F9", scroll_thumb="#78B9E7", hr="#CBD5E0",
     badge_hi_bg="#FEE2E2", badge_hi_fg="#B91C1C",
     badge_md_bg="#FEF3C7", badge_md_fg="#B45309",
     badge_lo_bg="#DCFCE7", badge_lo_fg="#15803D",
     area_bg="#EAF4FC", area_fg="#0057A8",
-    code_bg="#EFF6FF", code_fg="#0057A8",
 )
 PALETTE_DARK = dict(
     bg1="#0A1424", bg2="#0D1B2F", glow1="rgba(0, 113, 206, 0.22)", glow2="rgba(255, 194, 32, 0.07)",
@@ -68,20 +67,19 @@ PALETTE_DARK = dict(
     interp_text="#DCE9F8", interp_title="#8CC4F0",
     note_bg1="rgba(255, 194, 32, 0.17)", note_bg2="rgba(255, 194, 32, 0.08)",
     note_text="#F6E7B4", note_title="#FFC220",
-    tab_text="#B6C6DA", tab_hover_bg="#182D4A", tab_active_bg="rgba(0, 113, 206, 0.30)", tab_active_text="#FFFFFF",
+    tab_text="#9FB3CC", tab_hover_bg="#182D4A", tab_active_bg="rgba(0, 113, 206, 0.30)", tab_active_text="#FFFFFF",
     scroll_track="#0D1B2F", scroll_thumb="#3A5A85", hr="#3A5A85",
     badge_hi_bg="rgba(222, 28, 36, 0.24)", badge_hi_fg="#FCA5A5",
     badge_md_bg="rgba(255, 194, 32, 0.22)", badge_md_fg="#FCD34D",
     badge_lo_bg="rgba(42, 135, 3, 0.26)", badge_lo_fg="#86EFAC",
     area_bg="rgba(0, 113, 206, 0.28)", area_fg="#93C5FD",
-    code_bg="rgba(255, 255, 255, 0.09)", code_fg="#FFC220",
 )
 
 # Palet grafik Plotly
 PLOT_LIGHT = dict(
-    template="plotly_white", paper="#FFFFFF", text="#1E293B", heading="#041E42", tick="#475569",
-    grid="#EEF2F7", axis="#CBD5E1", zero="#E2E8F0", legend_bg="rgba(255, 255, 255, 0.92)",
-    legend_border="#E2E8F0", hover_bg="#FFFFFF", hover_border="#CBD5E1", accent="#0071CE",
+    template="plotly_white", paper="#FFFFFF", text="#2E2F32", heading="#041E42", tick="#4A5568",
+    grid="#EEF2F7", axis="#CBD5E0", zero="#E2E8F0", legend_bg="rgba(255, 255, 255, 0.92)",
+    legend_border="#E6ECF3", hover_bg="#FFFFFF", hover_border="#CBD5E0", accent="#0071CE",
     chart_blue="#0071CE", ink="#041E42", fill_blue="rgba(0, 113, 206, 0.08)",
 )
 PLOT_DARK = dict(
@@ -135,34 +133,6 @@ strong, b {
     font-weight: 700 !important;
 }
 
-/* ============================== TEKS UMUM (LIGHT & DARK) ============ */
-.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stSidebar"] {
-    color: var(--text) !important;
-}
-[data-testid="stMarkdownContainer"] p,
-[data-testid="stMarkdownContainer"] li,
-[data-testid="stMarkdownContainer"] ol,
-[data-testid="stMarkdownContainer"] ul,
-[data-testid="stMarkdownContainer"] span {
-    color: var(--text) !important;
-}
-[data-testid="stMarkdownContainer"] strong,
-[data-testid="stMarkdownContainer"] b {
-    color: var(--heading) !important;
-}
-[data-testid="stMarkdownContainer"] code {
-    background: var(--code-bg) !important;
-    color: var(--code-fg) !important;
-    padding: 0.15rem 0.4rem !important;
-    border-radius: 5px !important;
-    font-weight: 600 !important;
-}
-.stApp label,
-.stApp [data-testid="stWidgetLabel"],
-.stApp [data-testid="stWidgetLabel"] * {
-    color: var(--text) !important;
-}
-
 /* ============================== LATAR & TATA LETAK ================== */
 .stApp {
     background:
@@ -201,18 +171,11 @@ strong, b {
 }
 .st-key-dark_mode label {
     margin: 0;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 0.35rem 0.85rem;
-    border-radius: 999px;
-    box-shadow: 0 2px 8px var(--shadow);
 }
-.st-key-dark_mode p,
-.st-key-dark_mode span {
-    color: var(--heading) !important;
-    font-weight: 600 !important;
+.st-key-dark_mode p {
+    font-weight: 600;
     white-space: nowrap;
-    font-size: 0.9rem !important;
+    font-size: 0.92rem;
 }
 
 /* ============================== HEADINGS ============================ */
@@ -291,12 +254,12 @@ h4 {
     font-size: 1.7rem !important;
     text-shadow: 0 2px 8px rgba(0,0,0,0.15);
 }
-.stApp .hero .hero-text p {
+.hero .hero-text p {
     color: #E8F2FC !important;
     margin: 0.5rem 0 0 0 !important;
     font-size: 1rem !important;
 }
-.stApp .hero .hero-text .slogan {
+.hero .hero-text .slogan {
     color: #FFC220 !important;
     font-family: 'Poppins', sans-serif !important;
     font-weight: 700 !important;
@@ -304,7 +267,7 @@ h4 {
     font-size: 0.95rem !important;
     margin-top: 0.7rem !important;
 }
-.stApp .hero .hero-text .meta {
+.hero .hero-text .meta {
     color: #C4DBF0 !important;
     font-size: 0.85rem !important;
     margin-top: 0.5rem !important;
@@ -562,89 +525,6 @@ h4 {
     font-weight: 600 !important;
 }
 
-/* ============================== INPUT, SELECT & UPLOADER ============ */
-[data-baseweb="select"] > div,
-[data-baseweb="input"] > div,
-[data-baseweb="base-input"],
-textarea {
-    background-color: var(--input-bg) !important;
-    border-color: var(--border-strong) !important;
-}
-.stApp [data-baseweb="select"] input,
-.stApp [data-baseweb="base-input"] input,
-.stApp [data-baseweb="select"] > div {
-    color: var(--text) !important;
-    -webkit-text-fill-color: var(--text);
-}
-.stApp [data-baseweb="select"] svg {
-    fill: var(--muted) !important;
-}
-::placeholder {
-    color: var(--subtle) !important;
-    opacity: 1;
-}
-
-/* Dropdown & tooltip */
-[data-baseweb="popover"] > div,
-[data-baseweb="popover"] [data-baseweb="menu"],
-[data-baseweb="popover"] ul {
-    background: var(--surface) !important;
-    color: var(--text) !important;
-    border: 1px solid var(--border-strong) !important;
-}
-[data-baseweb="popover"] li,
-[data-baseweb="popover"] [role="option"] {
-    background: transparent !important;
-    color: var(--text) !important;
-}
-[data-baseweb="popover"] li:hover,
-[data-baseweb="popover"] [role="option"]:hover,
-[data-baseweb="popover"] [aria-selected="true"] {
-    background: var(--tab-active-bg) !important;
-    color: var(--accent-text) !important;
-}
-.stApp [data-testid="stTooltipContent"],
-[data-testid="stTooltipContent"] *,
-[data-baseweb="popover"] p {
-    color: var(--text) !important;
-}
-
-/* File Uploader (Sidebar) */
-[data-testid="stFileUploaderDropzone"] {
-    background: var(--surface-2) !important;
-    border: 1.5px dashed var(--border-strong) !important;
-    border-radius: 12px !important;
-}
-[data-testid="stFileUploaderDropzone"] *,
-[data-testid="stFileUploader"] small {
-    color: var(--muted) !important;
-}
-[data-testid="stFileUploaderDropzone"] svg {
-    fill: var(--accent-text) !important;
-}
-[data-testid="stFileUploaderDropzone"] button {
-    background: var(--surface) !important;
-    border: 1px solid var(--border-strong) !important;
-}
-.stApp [data-testid="stFileUploaderDropzone"] button,
-.stApp [data-testid="stFileUploaderDropzone"] button * {
-    color: var(--heading) !important;
-    font-weight: 600 !important;
-}
-[data-testid="stFileUploaderFile"] *,
-[data-testid="stFileUploaderFileName"] {
-    color: var(--text) !important;
-}
-
-/* Slider */
-[data-testid="stSliderThumbValue"] {
-    color: var(--accent-text) !important;
-}
-[data-testid="stSliderTickBarMin"],
-[data-testid="stSliderTickBarMax"] {
-    color: var(--muted) !important;
-}
-
 /* ============================== MULTISELECT TAG ===================== */
 [data-baseweb="tag"] {
     background-color: #0071CE !important;
@@ -661,10 +541,7 @@ textarea {
 /* ============================== TABS ================================ */
 .stTabs [data-baseweb="tab-list"] {
     gap: 6px;
-    background: var(--surface) !important;
-    padding: 6px 8px 0 8px !important;
-    border-radius: 12px 12px 0 0 !important;
-    border: 1px solid var(--border);
+    background: transparent !important;
     border-bottom: 2px solid var(--border);
     margin-bottom: 1.4rem;
     overflow-x: auto;
@@ -685,7 +562,6 @@ textarea {
     transition: all 0.2s ease;
 }
 .stApp .stTabs [data-baseweb="tab"] p,
-.stApp .stTabs [data-baseweb="tab"] span,
 .stApp .stTabs [data-baseweb="tab"] * {
     color: inherit !important;
     font-family: inherit !important;
@@ -725,16 +601,6 @@ textarea {
 .stApp [data-testid="stCaptionContainer"],
 .stApp [data-testid="stCaptionContainer"] * {
     color: var(--muted) !important;
-}
-
-/* Notifikasi / Alert */
-.stApp [data-testid="stAlert"] {
-    background: var(--interp-bg1) !important;
-    border: 1px solid var(--border-strong) !important;
-    border-radius: 12px !important;
-}
-.stApp [data-testid="stAlert"] * {
-    color: var(--text) !important;
 }
 
 /* ============================== TOMBOL UNDUH ======================== */
@@ -814,14 +680,134 @@ hr {
 """
 
 DARK_EXTRA_CSS = r"""
-/* ---------- Dropdown gelap ---------- */
+/* ---------- Teks umum ---------- */
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stSidebar"] {
+    color: var(--text) !important;
+}
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li,
+[data-testid="stMarkdownContainer"] ol,
+[data-testid="stMarkdownContainer"] ul {
+    color: var(--text) !important;
+}
+[data-testid="stMarkdownContainer"] strong,
+[data-testid="stMarkdownContainer"] b {
+    color: #FFFFFF !important;
+}
+[data-testid="stMarkdownContainer"] code {
+    background: rgba(255,255,255,0.08) !important;
+    color: #FFC220 !important;
+}
+.stApp label,
+.stApp [data-testid="stWidgetLabel"],
+.stApp [data-testid="stWidgetLabel"] * {
+    color: var(--text) !important;
+}
+.stApp .hero .hero-text p {
+    color: #E8F2FC !important;
+}
+.stApp .hero .hero-text .slogan {
+    color: #FFC220 !important;
+}
+.stApp .hero .hero-text .meta {
+    color: #C4DBF0 !important;
+}
+
+/* ---------- Input, select, multiselect ---------- */
+[data-baseweb="select"] > div,
+[data-baseweb="input"] > div,
+[data-baseweb="base-input"],
+textarea {
+    background-color: var(--input-bg) !important;
+    border-color: var(--border-strong) !important;
+}
+.stApp [data-baseweb="select"] input,
+.stApp [data-baseweb="base-input"] input,
+.stApp [data-baseweb="select"] > div {
+    color: var(--text) !important;
+    -webkit-text-fill-color: var(--text);
+}
+.stApp [data-baseweb="select"] svg {
+    fill: var(--muted) !important;
+}
+.stApp [data-baseweb="tag"] svg {
+    fill: #FFFFFF !important;
+}
+::placeholder {
+    color: var(--subtle) !important;
+    opacity: 1;
+}
+
+/* ---------- Dropdown & tooltip ---------- */
 [data-baseweb="popover"] > div,
 [data-baseweb="popover"] [data-baseweb="menu"],
 [data-baseweb="popover"] ul {
     background: var(--surface-2) !important;
+    color: var(--text) !important;
+    border-color: var(--border-strong) !important;
+}
+[data-baseweb="popover"] li,
+[data-baseweb="popover"] [role="option"] {
+    background: transparent !important;
+    color: var(--text) !important;
+}
+[data-baseweb="popover"] li:hover,
+[data-baseweb="popover"] [role="option"]:hover,
+[data-baseweb="popover"] [aria-selected="true"] {
+    background: rgba(0, 113, 206, 0.32) !important;
+}
+.stApp [data-testid="stTooltipContent"],
+[data-testid="stTooltipContent"] *,
+[data-baseweb="popover"] p {
+    color: var(--text) !important;
 }
 
-/* ---------- Tabel gelap ---------- */
+/* ---------- Slider ---------- */
+[data-testid="stSliderThumbValue"] {
+    color: var(--accent-text) !important;
+}
+[data-testid="stSliderTickBarMin"],
+[data-testid="stSliderTickBarMax"] {
+    color: var(--muted) !important;
+}
+
+/* ---------- Uploader ---------- */
+[data-testid="stFileUploaderDropzone"] {
+    background: var(--input-bg) !important;
+    border: 1px dashed var(--border-strong) !important;
+    border-radius: 12px !important;
+}
+[data-testid="stFileUploaderDropzone"] *,
+[data-testid="stFileUploader"] small {
+    color: var(--muted) !important;
+}
+[data-testid="stFileUploaderDropzone"] svg {
+    fill: var(--muted) !important;
+}
+[data-testid="stFileUploaderDropzone"] button {
+    background: var(--surface) !important;
+    border: 1px solid var(--border-strong) !important;
+}
+.stApp [data-testid="stFileUploaderDropzone"] button,
+.stApp [data-testid="stFileUploaderDropzone"] button * {
+    color: var(--text) !important;
+}
+[data-testid="stFileUploaderFile"] *,
+[data-testid="stFileUploaderFileName"] {
+    color: var(--text) !important;
+}
+
+/* ---------- Notifikasi ---------- */
+.stApp [data-testid="stAlert"] {
+    background: rgba(0, 113, 206, 0.16) !important;
+    border: 1px solid var(--border-strong) !important;
+    border-radius: 12px !important;
+}
+.stApp [data-testid="stAlert"] * {
+    color: var(--text) !important;
+}
+
+/* ---------- Tabel ---------- */
 [data-testid="stDataFrame"] {
     padding: 0 !important;
 }
@@ -1011,7 +997,7 @@ def interpretasi(judul, teks):
 
 def catatan(teks):
     st.markdown(
-        f'<div class="note"><b>Catatan</b><br>{md_to_html(teks)}</div>',
+        f'<div class="note"><b>📌 Catatan Metodologis</b><br>{md_to_html(teks)}</div>',
         unsafe_allow_html=True,
     )
 
@@ -1035,15 +1021,15 @@ def render_decision_card(idx: int, d: dict):
         f'<div class="dec-title">{md_to_html(d["keputusan"])}</div>'
         f'<div class="dec-grid">'
         f'<div class="dec-box">'
-        f'<div class="dec-box-label">Bukti Utama</div>'
+        f'<div class="dec-box-label">📊 Bukti Utama</div>'
         f'<div>{md_to_html(d["bukti"])}</div>'
         f'</div>'
         f'<div class="dec-box">'
-        f'<div class="dec-box-label">Langkah Tindakan</div>'
+        f'<div class="dec-box-label">⚡ Langkah Tindakan</div>'
         f'<ul>{aksi_items}</ul>'
         f'</div>'
         f'</div>'
-        f'<div class="dec-kpi"><strong>KPI Pemantauan:</strong> {md_to_html(d["kpi"])}</div>'
+        f'<div class="dec-kpi"><strong>🎯 KPI Pemantauan:</strong> {md_to_html(d["kpi"])}</div>'
         f'</div>'
     )
     st.markdown(html, unsafe_allow_html=True)
@@ -1122,4 +1108,1292 @@ def store_growth(df):
     core = df[df["Month"].between(2, 10)]
     p = core.pivot_table(index="Store", columns="Year",
                          values="Weekly_Sales", aggfunc="mean")
-    ys = sorted(p.
+    ys = sorted(p.columns.tolist())
+    out = pd.DataFrame({"Store": p.index})
+    out["Rata_Terakhir"] = p[ys[-1]].values if len(ys) >= 1 else np.nan
+    out["Rata_Sebelum"] = p[ys[-2]].values if len(ys) >= 2 else np.nan
+    out["G_last"] = out["Rata_Terakhir"] / out["Rata_Sebelum"] - 1
+    if len(ys) >= 3:
+        out["G_prev"] = p[ys[-2]].values / p[ys[-3]].values - 1
+    else:
+        out["G_prev"] = np.nan
+    out.attrs["years"] = ys
+    return out
+
+
+def overall_growth(df):
+    core = df[df["Month"].between(2, 10)]
+    m = core.groupby("Year").Weekly_Sales.mean().sort_index()
+    if len(m) < 2:
+        return np.nan, m.index.tolist()
+    return m.iloc[-1] / m.iloc[-2] - 1, m.index.tolist()
+
+
+def seasonality(df):
+    m = df.groupby("Month").Weekly_Sales.mean()
+    return m / df.Weekly_Sales.mean() - 1
+
+
+def holiday_events(df):
+    w = weekly_table(df)
+    nonhol = w[w.Holiday == 0]
+    base_g = nonhol.Sales.mean()
+    rows = []
+    for _, r in w[w.Holiday == 1].iterrows():
+        win = nonhol[(nonhol.Date >= r.Date - pd.Timedelta(days=28)) &
+                     (nonhol.Date <= r.Date + pd.Timedelta(days=28))]
+        base_l = win.Sales.mean() if len(win) else np.nan
+        rows.append(dict(
+            Date=r.Date,
+            Event=HOLIDAY_NAMES.get(r.Date.month, "Libur lain"),
+            Sales=r.Sales,
+            Lift_Global=r.Sales / base_g - 1,
+            Lift_Local=r.Sales / base_l - 1 if pd.notna(base_l) else np.nan,
+        ))
+    return pd.DataFrame(rows, columns=["Date", "Event", "Sales", "Lift_Global", "Lift_Local"])
+
+
+def holiday_summary(ev):
+    if ev.empty:
+        return pd.DataFrame(columns=["Event", "Rata2_Toko", "Lift_Global", "Lift_Local", "N"])
+    return (ev.groupby("Event")
+              .agg(Rata2_Toko=("Sales", "mean"), Lift_Global=("Lift_Global", "mean"),
+                   Lift_Local=("Lift_Local", "mean"), N=("Date", "count"))
+              .reset_index().sort_values("Lift_Global", ascending=False))
+
+
+def driver_table(df):
+    d = df.copy()
+    d["Indeks"] = d["Weekly_Sales"] / d.groupby("Store")["Weekly_Sales"].transform("mean")
+    cols = ["Temperature", "Fuel_Price", "CPI", "Unemployment"]
+    return pd.DataFrame({
+        "Faktor": cols,
+        "Korelasi dgn Penjualan": [d["Weekly_Sales"].corr(d[c]) for c in cols],
+        "Korelasi dgn Indeks Toko": [d["Indeks"].corr(d[c]) for c in cols],
+    }), d
+
+
+def variance_explained(df):
+    y = df["Weekly_Sales"]
+    sst = ((y - y.mean()) ** 2).sum()
+    store_mean = df.groupby("Store")["Weekly_Sales"].transform("mean")
+    r2_store = 1 - ((y - store_mean) ** 2).sum() / sst if sst > 0 else np.nan
+    idx = y / store_mean
+    wk_mean = idx.groupby(df["Week"]).transform("mean")
+    sst_i = ((idx - idx.mean()) ** 2).sum()
+    r2_week = 1 - ((idx - wk_mean) ** 2).sum() / sst_i if sst_i > 0 else np.nan
+    return r2_store, r2_week
+
+
+def fmt_date(d):
+    return f"{d.day} {MONTH_ID[d.month]} {d.year}"
+
+
+def store_actions(ss, gr):
+    m = ss.merge(gr[["Store", "Rata_Sebelum", "Rata_Terakhir", "G_last", "G_prev"]],
+                 on="Store", how="left")
+    m["Selisih_Tahunan"] = (m["Rata_Terakhir"] - m["Rata_Sebelum"]) * 52
+
+    def act(r):
+        g = r["G_last"]
+        if pd.isna(g):
+            return "⚪ Pantau"
+        if r["Kelas"] == "A" and g < 0:
+            return "🔴 Prioritaskan - audit penyebab penurunan"
+        if r["Kelas"] == "A":
+            return "🟢 Pertahankan - jaga stok & layanan"
+        if g >= 0.03:
+            return "🔵 Kembangkan - tambah stok/ruang & promo"
+        if r["Kelas"] == "B" and g < 0:
+            return "🟠 Perbaiki - tinjau assortment & promo lokal"
+        if r["Kelas"] == "C" and g < 0:
+            return "🟠 Evaluasi efisiensi biaya"
+        return "⚪ Pantau"
+
+    m["Rekomendasi"] = m.apply(act, axis=1)
+    return m
+
+
+def store_list(gr, n=5, ascending=True, ss=None):
+    t = gr.dropna(subset=["G_last"]).sort_values("G_last", ascending=ascending).head(n)
+    parts = []
+    for _, r in t.iterrows():
+        extra = ""
+        if ss is not None:
+            k = ss.loc[ss.Store == r.Store, "Kelas"]
+            extra = f", kelas {k.iloc[0]}" if len(k) else ""
+        parts.append(f"Toko {int(r.Store)} ({pct(r.G_last)}{extra})")
+    return "; ".join(parts)
+
+
+# ----------------------------------------------------------------------------
+# MESIN KEPUTUSAN (RINGKAS & PADAT)
+# ----------------------------------------------------------------------------
+def build_decisions(df):
+    ss, gr = store_summary(df), store_growth(df)
+    ev = holiday_events(df)
+    hs = holiday_summary(ev)
+    si = seasonality(df)
+    w = weekly_table(df)
+    drv, _ = driver_table(df)
+    ys = gr.attrs.get("years", [])
+    y_last, y_prev = (ys[-1], ys[-2]) if len(ys) >= 2 else ("?", "?")
+    D = []
+
+    def hs_val(name, col):
+        r = hs[hs.Event == name]
+        return r[col].iloc[0] if len(r) else np.nan
+
+    # 1 — Thanksgiving
+    tg_lift, tg_loc = hs_val("Thanksgiving", "Lift_Global"), hs_val("Thanksgiving", "Lift_Local")
+    tg_sales = hs_val("Thanksgiving", "Rata2_Toko")
+    if pd.notna(tg_lift):
+        D.append(dict(
+            prio="Tinggi",
+            area="Inventori & Tenaga Kerja",
+            keputusan="Jadikan pekan Thanksgiving prioritas utama perencanaan stok dan tenaga kerja.",
+            bukti=(
+                f"Rata-rata penjualan mencapai <strong>{fmt_usd(tg_sales, 2)}/toko</strong> "
+                f"(<strong>{pct(tg_lift, 0, False)}</strong> di atas pekan normal; "
+                f"<strong>{pct(tg_loc, 0, False)}</strong> vs ±4 pekan sekitar) secara konsisten "
+                f"di {int(hs_val('Thanksgiving', 'N'))} tahun pengamatan."
+            ),
+            aksi=[
+                "Pesan stok kategori permintaan tinggi <strong>3–4 pekan</strong> sebelumnya.",
+                "Jadwalkan penambahan staf & kasir sementara lebih awal.",
+                "Pusatkan anggaran promosi pada pekan Thanksgiving.",
+            ],
+            kpi="Stock-out rate, service level, dan pertumbuhan penjualan pekan Thanksgiving YoY.",
+        ))
+
+    # 2 — Puncak Natal & minggu pra-Natal
+    dec_idx = si.get(12, np.nan)
+    top = w.nlargest(5, "Total")
+    unflag = top[top.Holiday == 0]
+    if pd.notna(dec_idx):
+        top_peak = top.iloc[0]
+        D.append(dict(
+            prio="Tinggi",
+            area="Perencanaan Puncak Musim",
+            keputusan="Buat kalender puncak internal agar pekan pra-Natal terhitung meski tanpa Holiday_Flag.",
+            bukti=(
+                f"Penjualan Desember <strong>{pct(dec_idx, 0, False)}</strong> di atas rata-rata "
+                f"(puncak: <strong>{fmt_date(top_peak.Date)}</strong> sebesar <strong>{fmt_usd(top_peak.Total)}</strong>). "
+                f"Sebanyak <strong>{len(unflag)} dari {len(top)}</strong> pekan tertinggi tidak bertanda libur."
+            ),
+            aksi=[
+                "Tambahkan flag <strong>Pra-Natal</strong> (pekan ke-3 & ke-4 Desember) pada sistem peramalan.",
+                "Kunci kapasitas gudang, armada, dan tenaga kerja sejak awal November.",
+                "Siapkan stok cadangan khusus toko kelas A sebelum 15 Desember.",
+            ],
+            kpi="Fill rate pekan pra-Natal, jam lembur karyawan, dan penjualan per toko.",
+        ))
+
+    # 3 — Januari & pasca-Natal
+    jan_idx = si.get(1, np.nan)
+    ny = hs_val("Natal / Akhir Tahun (pekan 30-31 Des)", "Lift_Global")
+    if pd.notna(jan_idx):
+        D.append(dict(
+            prio="Menengah",
+            area="Efisiensi Biaya",
+            keputusan="Turunkan stok serta jam kerja pasca-Natal; alihkan Januari untuk clearance dan perawatan.",
+            bukti=(
+                f"Januari adalah bulan terlemah dengan penjualan <strong>{pct(abs(jan_idx), 0, False)}</strong> "
+                f"di bawah rata-rata, sementara pekan 30–31 Desember berada pada <strong>{pct(ny, 0)}</strong> "
+                f"vs pekan non-libur."
+            ),
+            aksi=[
+                "Jalankan promo <em>clearance</em> akhir Desember untuk menghabiskan stok musiman.",
+                "Kurangi pesanan pembelian Januari mengikuti indeks musiman.",
+                "Jadwalkan renovasi toko dan pelatihan staf pada Januari.",
+            ],
+            kpi="Inventory turnover, rasio biaya tenaga kerja, dan sisa stok musiman.",
+        ))
+
+    # 4 — Lindungi toko kelas A
+    nA = int((ss.Kelas == "A").sum())
+    shareA = ss.loc[ss.Kelas == "A", "Share"].sum()
+    top5 = ss.head(5)
+    D.append(dict(
+        prio="Tinggi",
+        area="Alokasi Sumber Daya",
+        keputusan="Prioritaskan alokasi stok, tenaga kerja, dan investasi pada toko kelas A (prinsip Pareto).",
+        bukti=(
+            f"<strong>{nA} dari {len(ss)} toko</strong> (kelas A) menyumbang <strong>{pct(shareA, 0, False)}</strong> "
+            f"total penjualan. Lima toko teratas ({', '.join('Toko ' + str(int(s)) for s in top5.Store)}) "
+            f"berkontribusi <strong>{pct(top5.Share.sum(), 1, False)}</strong>."
+        ),
+        aksi=[
+            "Tetapkan target <em>service level</em> lebih tinggi untuk toko kelas A.",
+            "Dahulukan pengiriman ke toko kelas A saat pasokan terbatas di musim puncak.",
+            "Terapkan pemantauan mingguan dengan peringatan dini jika penjualan turun.",
+        ],
+        kpi="Pertumbuhan penjualan toko kelas A, stock-out rate, dan kepuasan pelanggan.",
+    ))
+
+    # 5 — Toko menurun
+    dec = gr[gr.G_last < 0]
+    if len(gr.dropna(subset=["G_last"])):
+        bigA = dec.merge(ss[["Store", "Kelas"]], on="Store")
+        bigA = bigA[bigA.Kelas.isin(["A", "B"])]
+        two = gr[(gr.G_last < 0) & (gr.G_prev < 0)]
+        two_txt = f" ({', '.join('Toko ' + str(int(s)) for s in two.Store)})" if len(two) else ""
+        D.append(dict(
+            prio="Tinggi",
+            area="Perbaikan Kinerja Toko",
+            keputusan="Lakukan audit khusus pada toko yang menurun, terutama kelas A/B dan penurunan beruntun.",
+            bukti=(
+                f"<strong>{len(dec)} dari {len(gr)} toko</strong> menurun pada {y_last} vs {y_prev} "
+                f"(terdalam: {store_list(gr, 3, True, ss)}). Sebanyak <strong>{len(two)} toko</strong> turun "
+                f"2 tahun berturut-turut{two_txt}, dan <strong>{len(bigA)} toko</strong> tergolong kelas A/B."
+            ),
+            aksi=[
+                "Audit ketersediaan stok, <em>assortment</em>, harga kompetitor, dan kondisi pasar lokal.",
+                "Bandingkan praktik toko menurun dengan toko sebanding yang tumbuh.",
+                "Tetapkan target pemulihan 2 kuartal dengan evaluasi bulanan.",
+            ],
+            kpi="Pertumbuhan penjualan YoY toko, jumlah pengunjung (traffic), dan ketersediaan stok.",
+        ))
+
+    # 6 — Replikasi toko tumbuh
+    if len(gr.dropna(subset=["G_last"])):
+        D.append(dict(
+            prio="Menengah",
+            area="Pertumbuhan",
+            keputusan="Replikasi praktik terbaik dari toko berpertumbuhan tinggi ke toko serupa yang stagnan.",
+            bukti=(
+                f"Pertumbuhan tertinggi dicapai oleh {store_list(gr, 4, False, ss)}, mayoritas "
+                f"berbasis kelas B/C sehingga masih memiliki ruang ekspansi besar."
+            ),
+            aksi=[
+                "Dokumentasikan faktor pendorong utama (<em>assortment</em>, promo, tata letak, manajemen).",
+                "Uji coba (<em>pilot</em>) praktik tersebut pada toko sejenis yang stagnan.",
+                "Tambah alokasi stok dan ruang rak sebelum musim puncak.",
+            ],
+            kpi="Pertumbuhan penjualan toko pilot dibandingkan toko kontrol.",
+        ))
+
+    # 7 — Toko kelas C
+    c = ss[ss.Kelas == "C"]
+    if len(c):
+        D.append(dict(
+            prio="Menengah",
+            area="Efisiensi Biaya",
+            keputusan="Evaluasi efisiensi operasional toko kelas C sebelum menambah investasi baru.",
+            bukti=(
+                f"<strong>{len(c)} toko kelas C</strong> hanya menyumbang <strong>{pct(c.Share.sum(), 1, False)}</strong> "
+                f"penjualan, dengan rata-rata terendah <strong>{fmt_usd(c.Rata2.min())}/pekan</strong>."
+            ),
+            aksi=[
+                "Hitung margin bersih per toko menggunakan data biaya internal.",
+                "Sesuaikan ragam produk (<em>assortment</em>) dan jam operasional dengan permintaan lokal.",
+                "Hindari penutupan gerai hanya berdasarkan angka penjualan kotor.",
+            ],
+            kpi="Margin kontribusi per toko dan rasio biaya operasional terhadap penjualan.",
+        ))
+
+    # 8 — Volatilitas
+    hi, lo = ss.nlargest(3, "CV"), ss.nsmallest(3, "CV")
+    D.append(dict(
+        prio="Menengah",
+        area="Manajemen Stok",
+        keputusan="Bedakan kebijakan safety stock berdasarkan tingkat fluktuasi (CV) masing-masing toko.",
+        bukti=(
+            f"Fluktuasi tertinggi pada {', '.join(f'Toko {int(r.Store)} (CV {r.CV:.2f})' for _, r in hi.iterrows())}, "
+            f"sedangkan paling stabil pada {', '.join(f'Toko {int(r.Store)} (CV {r.CV:.2f})' for _, r in lo.iterrows())}."
+        ),
+        aksi=[
+            "Naikkan <em>safety stock</em> dan jadwal tenaga kerja fleksibel untuk toko ber-CV tinggi.",
+            "Terapkan pengisian stok otomatis (<em>lean / JIT</em>) untuk toko ber-CV rendah.",
+        ],
+        kpi="Akurasi peramalan (MAPE), tingkat stock-out, dan tingkat overstock.",
+    ))
+
+    # 9 — Promo hari libur lemah
+    sb, lb = hs_val("Super Bowl", "Lift_Global"), hs_val("Labor Day", "Lift_Global")
+    if pd.notna(sb) or pd.notna(lb):
+        D.append(dict(
+            prio="Menengah",
+            area="Promosi & Pemasaran",
+            keputusan="Realokasikan anggaran promosi dari libur berdampak rendah ke Thanksgiving dan Desember.",
+            bukti=(
+                f"Dampak Super Bowl (<strong>{pct(sb, 1)}</strong>) dan Labor Day (<strong>{pct(lb, 1)}</strong>) "
+                f"jauh tertinggal dibandingkan Thanksgiving (<strong>{pct(tg_lift, 0)}</strong>)."
+            ),
+            aksi=[
+                "Kurangi diskon massal pada pekan Super Bowl dan Labor Day.",
+                "Lakukan uji A/B promo terbatas pada kategori yang terbukti responsif.",
+                "Alihkan sisa anggaran pemasaran ke pekan puncak akhir tahun.",
+            ],
+            kpi="ROI promosi per event dan tambahan penjualan (incremental sales).",
+        ))
+
+    # 10 — Faktor makro
+    mx = drv["Korelasi dgn Indeks Toko"].abs().max()
+    unemp = drv.loc[drv.Faktor == "Unemployment", "Korelasi dgn Indeks Toko"].iloc[0]
+    r2_store, r2_week = variance_explained(df)
+    D.append(dict(
+        prio="Rendah",
+        area="Monitoring Eksternal",
+        keputusan="Gunakan indikator makro sebagai sinyal pendukung, bukan driver utama peramalan.",
+        bukti=(
+            f"Korelasi makro sangat lemah (|r| maks <strong>{mx:.2f}</strong>; pengangguran "
+            f"<strong>r = {unemp:.2f}</strong>). Identitas toko (<strong>{pct(r2_store, 0, False)}</strong>) "
+            f"dan kalender pekan (<strong>{pct(r2_week, 0, False)}</strong>) jauh lebih dominan."
+        ),
+        aksi=[
+            "Fokuskan model peramalan pada historis toko, musiman, dan kalender event.",
+            "Pantau tingkat pengangguran regional sekadar sebagai peringatan dini.",
+        ],
+        kpi="Selisih akurasi peramalan (MAPE) sebelum dan sesudah penambahan variabel makro.",
+    ))
+
+    order = {"Tinggi": 0, "Menengah": 1, "Rendah": 2}
+    return sorted(D, key=lambda d: order[d["prio"]])
+
+
+# ----------------------------------------------------------------------------
+# HELPER & HALAMAN DECISION SIMULATOR (TAB 6)
+# ----------------------------------------------------------------------------
+def prepare_decision_data(df):
+    """Menyiapkan data tanpa mengubah dataframe utama."""
+    d = df.copy()
+    required = ["Store", "Date", "Weekly_Sales"]
+    missing = [c for c in required if c not in d.columns]
+    if missing:
+        raise ValueError(f"Kolom berikut tidak ditemukan: {missing}")
+
+    d["Date"] = pd.to_datetime(d["Date"], errors="coerce")
+    d["Store"] = pd.to_numeric(d["Store"], errors="coerce")
+    d["Weekly_Sales"] = pd.to_numeric(d["Weekly_Sales"], errors="coerce")
+    d = d.dropna(subset=["Date", "Store", "Weekly_Sales"])
+
+    d["Store"] = d["Store"].astype(int)
+    d["Year"] = d["Date"].dt.year
+    d["Month"] = d["Date"].dt.month
+    return d.sort_values("Date")
+
+
+def calculate_abc(d):
+    """Menghitung klasifikasi ABC berdasarkan kontribusi sales."""
+    summary = (
+        d.groupby("Store")["Weekly_Sales"]
+        .sum()
+        .reset_index(name="Total_Sales")
+        .sort_values("Total_Sales", ascending=False)
+    )
+    total = summary["Total_Sales"].sum()
+    summary["Share"] = summary["Total_Sales"] / total
+    summary["Cumulative_Share"] = summary["Share"].cumsum()
+
+    summary["Class"] = np.select(
+        [
+            summary["Cumulative_Share"].shift(1, fill_value=0) < 0.70,
+            summary["Cumulative_Share"].shift(1, fill_value=0) < 0.90,
+        ],
+        ["A", "B"],
+        default="C",
+    )
+    return summary
+
+
+def calculate_declining_stores(d):
+    """Membandingkan rata-rata Weekly Sales Februari-Oktober 2012 dengan periode yang sama pada 2011."""
+    comparison = d[d["Year"].isin([2011, 2012]) & d["Month"].between(2, 10)].copy()
+    result = (
+        comparison.groupby(["Store", "Year"])["Weekly_Sales"]
+        .mean()
+        .unstack()
+    )
+    result = result.rename(columns={2011: "Sales_2011", 2012: "Sales_2012"}).reset_index()
+
+    if not {"Sales_2011", "Sales_2012"}.issubset(result.columns):
+        return pd.DataFrame()
+
+    result = result.dropna(subset=["Sales_2011", "Sales_2012"])
+    result["Growth"] = (
+        (result["Sales_2012"] - result["Sales_2011"])
+        / result["Sales_2011"].replace(0, np.nan)
+    )
+    result["Gap_Per_Week"] = (result["Sales_2011"] - result["Sales_2012"]).clip(lower=0)
+    result["Status"] = np.where(result["Growth"] < 0, "Menurun", "Stabil / Meningkat")
+    return result.sort_values("Growth")
+
+
+def scenario_table(baseline, percentages):
+    rows = []
+    for name, rate in percentages.items():
+        additional = baseline * rate
+        rows.append({
+            "Skenario": name,
+            "Asumsi Kenaikan": rate * 100,
+            "Potensi Tambahan": additional,
+            "Simulasi Penjualan": baseline + additional,
+        })
+    return pd.DataFrame(rows)
+
+
+def kpi_status(actual, target, higher_is_better=True):
+    """Menentukan status KPI berdasarkan target."""
+    if pd.isna(actual) or pd.isna(target):
+        return "Belum tersedia"
+    achieved = actual >= target if higher_is_better else actual <= target
+    return "Tercapai" if achieved else "Belum tercapai"
+
+
+def render_decision_simulator(df_all):
+    d = prepare_decision_data(df_all)
+
+    st.markdown("### 🧮 Decision Simulator & Implementation")
+    st.markdown(
+        "Simulasi ini membantu melihat potensi dampak dari **empat keputusan bisnis utama Walmart** "
+        "serta indikator (KPI) yang dapat digunakan untuk mengevaluasi hasilnya setelah diterapkan."
+    )
+
+    st.info(
+        "ℹ️ Seluruh simulasi merupakan **skenario hipotetis** berdasarkan data historis dan asumsi "
+        "pengguna. Hasilnya merupakan gambaran potensi pendapatan (bukan laba bersih) dan bukan "
+        "prediksi atau jaminan kenaikan penjualan."
+    )
+
+    abc = calculate_abc(d)
+    declining = calculate_declining_stores(d)
+    total_stores = d["Store"].nunique()
+    average_weekly_network = d.groupby("Date")["Weekly_Sales"].sum().mean()
+
+    sim_tabs = st.tabs([
+        "1. Thanksgiving",
+        "2. Persiapan Natal",
+        "3. Prioritas Toko A",
+        "4. Perbaikan Toko",
+    ])
+
+    # ========================================================
+    # SUB-TAB 1 - THANKSGIVING
+    # ========================================================
+    with sim_tabs[0]:
+        st.markdown("#### 1. Persiapan Thanksgiving")
+        st.markdown(
+            "**Tujuan keputusan:** meningkatkan kesiapan persediaan, tenaga kerja, "
+            "dan promosi sebelum periode Thanksgiving."
+        )
+
+        thanksgiving_dates = pd.to_datetime(["2010-11-26", "2011-11-25"])
+        thanksgiving = d[d["Date"].isin(thanksgiving_dates)]
+
+        if thanksgiving.empty:
+            st.warning("Data pekan Thanksgiving tidak ditemukan. Periksa kembali format tanggal dataset.")
+        else:
+            thanksgiving_week = thanksgiving.groupby("Date")["Weekly_Sales"].sum()
+            baseline = thanksgiving_week.mean()
+            baseline_per_store = baseline / total_stores
+
+            st.markdown("##### Bukti dari data historis")
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Rata-rata penjualan jaringan", money(baseline))
+            c2.metric("Rata-rata per toko", money(baseline_per_store))
+            c3.metric("Jumlah pekan teramati", len(thanksgiving_week))
+            st.caption(
+                "Baseline dihitung dari rata-rata total penjualan seluruh toko pada pekan "
+                "Thanksgiving 2010 (26 Nov) dan 2011 (25 Nov)."
+            )
+
+            divider()
+            st.markdown("##### Rencana pelaksanaan")
+            st.markdown(
+                "1. **3–4 minggu sebelumnya:** menganalisis kategori produk dengan penjualan tinggi.\n"
+                "2. **2–3 minggu sebelumnya:** memesan stok tambahan dan mengatur distribusi.\n"
+                "3. **1 minggu sebelumnya:** menambah jadwal staf, kasir, dan memastikan kesiapan stok.\n"
+                "4. **Minggu Thanksgiving:** memantau penjualan dan ketersediaan produk setiap hari."
+            )
+
+            divider()
+            st.markdown("##### Simulasi potensi dampak")
+            uplift = st.slider(
+                "Asumsi kenaikan penjualan Thanksgiving (%)",
+                min_value=0.0, max_value=15.0, value=5.0, step=0.5,
+                key="thanksgiving_uplift",
+            )
+
+            additional = baseline * uplift / 100
+            simulated = baseline + additional
+
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Baseline", money(baseline))
+            c2.metric("Potensi tambahan", money(additional), delta=f"{uplift:+.1f}%")
+            c3.metric("Simulasi penjualan", money(simulated))
+
+            scenarios = scenario_table(
+                baseline,
+                {"Konservatif": 0.03, "Moderat": 0.05, "Optimistis": 0.08},
+            )
+            fig = px.bar(
+                scenarios, x="Skenario", y="Simulasi Penjualan", color="Skenario",
+                title="Perbandingan Skenario Thanksgiving",
+                text_auto=",.0f",
+                color_discrete_sequence=[WALMART_GREY, CHART_BLUE, WALMART_YELLOW],
+            )
+            show(fig, 380)
+
+            st.markdown("##### KPI keberhasilan")
+            st.markdown(
+                "- Pertumbuhan penjualan Thanksgiving dibandingkan pekan Thanksgiving tahun sebelumnya.\n"
+                "- Tambahan penjualan dibandingkan baseline historis.\n"
+                "- Stock-out rate dan service level sebagai KPI operasional tambahan."
+            )
+            st.caption("Stock-out rate dan service level belum dapat dihitung dari dataset penjualan.")
+
+    # ========================================================
+    # SUB-TAB 2 - CHRISTMAS
+    # ========================================================
+    with sim_tabs[1]:
+        st.markdown("#### 2. Persiapan Menjelang Natal")
+        st.markdown(
+            "**Tujuan keputusan:** mempersiapkan persediaan, kapasitas gudang, tenaga kerja, "
+            "dan promosi sebelum lonjakan penjualan November–Desember."
+        )
+
+        seasonal = d[d["Month"].isin([11, 12])].copy()
+        yearly_seasonal = (
+            seasonal.groupby("Year")["Weekly_Sales"]
+            .sum()
+            .reset_index(name="Sales_Nov_Dec")
+        )
+
+        month_check = seasonal.groupby("Year")["Month"].nunique()
+        complete_years = month_check[month_check == 2].index
+        yearly_seasonal = yearly_seasonal[yearly_seasonal["Year"].isin(complete_years)].copy()
+
+        if yearly_seasonal.empty:
+            st.warning("Tidak ditemukan periode November-Desember yang lengkap.")
+        else:
+            baseline = yearly_seasonal["Sales_Nov_Dec"].mean()
+
+            st.markdown("##### Bukti dari data historis")
+            c1, c2 = st.columns(2)
+            c1.metric("Rata-rata penjualan Nov–Des", money(baseline))
+            c2.metric("Tahun pembanding", ", ".join(yearly_seasonal["Year"].astype(str)))
+
+            yearly_seasonal["Tahun"] = yearly_seasonal["Year"].astype(str)
+            fig = px.bar(
+                yearly_seasonal, x="Tahun", y="Sales_Nov_Dec",
+                title="Penjualan November–Desember per Tahun",
+                text_auto=",.0f",
+                color_discrete_sequence=[CHART_BLUE],
+            )
+            show(fig, 360)
+
+            divider()
+            st.markdown("##### Rencana pelaksanaan")
+            st.markdown(
+                "1. **Awal November:** menyusun kalender promosi pra-Natal dan memetakan kebutuhan stok.\n"
+                "2. **Pertengahan November:** mengamankan kapasitas gudang dan jadwal tenaga kerja.\n"
+                "3. **Akhir November:** menyiapkan stok cadangan untuk toko dengan kontribusi tinggi.\n"
+                "4. **Desember:** memantau penjualan dan melakukan penyesuaian distribusi.\n"
+                "5. **Januari:** mengevaluasi sisa persediaan dan menyesuaikan pemesanan setelah musim puncak."
+            )
+
+            divider()
+            st.markdown("##### Simulasi potensi dampak")
+            uplift = st.slider(
+                "Asumsi kenaikan penjualan November–Desember (%)",
+                min_value=0.0, max_value=15.0, value=3.0, step=0.5,
+                key="christmas_uplift",
+            )
+
+            additional = baseline * uplift / 100
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Baseline", money(baseline))
+            c2.metric("Potensi tambahan", money(additional), delta=f"{uplift:+.1f}%")
+            c3.metric("Simulasi penjualan", money(baseline + additional))
+
+            st.markdown("##### KPI keberhasilan")
+            st.markdown(
+                "- Pertumbuhan total penjualan November–Desember.\n"
+                "- Pertumbuhan penjualan per toko.\n"
+                "- Fill rate atau tingkat pemenuhan pesanan.\n"
+                "- Jam lembur tenaga kerja.\n"
+                "- Ketersediaan stok sebelum periode pra-Natal."
+            )
+            st.caption("Fill rate, jam lembur, dan ketersediaan stok membutuhkan data operasional tambahan.")
+
+    # ========================================================
+    # SUB-TAB 3 - CLASS A STORES
+    # ========================================================
+    with sim_tabs[2]:
+        st.markdown("#### 3. Prioritas Toko Kelas A")
+        st.markdown(
+            "**Tujuan keputusan:** memprioritaskan alokasi sumber daya pada toko yang "
+            "memiliki kontribusi penjualan terbesar."
+        )
+
+        class_a = abc[abc["Class"] == "A"].sort_values("Total_Sales", ascending=False).copy()
+        class_a_sales = class_a["Total_Sales"].sum()
+        class_a_share = class_a_sales / abc["Total_Sales"].sum()
+
+        st.markdown("##### Bukti dari data historis")
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Jumlah toko kelas A", len(class_a))
+        c2.metric("Kontribusi penjualan", f"{class_a_share:.1%}")
+        c3.metric("Total toko", total_stores)
+
+        class_a["Toko"] = "Toko " + class_a["Store"].astype(str)
+        fig = px.bar(
+            class_a, x="Toko", y="Total_Sales",
+            title="Total Penjualan Toko Kelas A",
+            text_auto=",.0f",
+            color_discrete_sequence=[CHART_BLUE],
+        )
+        fig.update_xaxes(type="category")
+        show(fig, 380)
+
+        divider()
+        st.markdown("##### Rencana pelaksanaan")
+        st.markdown(
+            "1. Memprioritaskan toko kelas A dalam perencanaan distribusi ketika persediaan terbatas.\n"
+            "2. Memantau penjualan dan pola permintaan setiap minggu.\n"
+            "3. Menetapkan target layanan lebih tinggi untuk toko A.\n"
+            "4. Mengidentifikasi toko kelas A yang mulai mengalami penurunan penjualan."
+        )
+
+        divider()
+        st.markdown("##### Simulasi potensi dampak")
+        uplift = st.slider(
+            "Asumsi kenaikan penjualan toko kelas A (%)",
+            min_value=0.0, max_value=15.0, value=3.0, step=0.5,
+            key="class_a_uplift",
+        )
+
+        baseline = average_weekly_network * class_a_share
+        additional = baseline * uplift / 100
+
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Baseline kelas A / pekan", money(baseline))
+        c2.metric("Potensi tambahan / pekan", money(additional), delta=f"{uplift:+.1f}%")
+        c3.metric("Simulasi penjualan / pekan", money(baseline + additional))
+        st.caption(
+            "Simulasi menggunakan kontribusi kelas A historis sebagai proporsi baseline "
+            "rata-rata penjualan mingguan jaringan."
+        )
+
+        st.markdown("##### KPI keberhasilan")
+        st.markdown(
+            "- Pertumbuhan penjualan toko kelas A.\n"
+            "- Kontribusi kelas A terhadap total penjualan.\n"
+            "- Jumlah toko kelas A yang mencapai target penjualan.\n"
+            "- Stock-out rate.\n"
+            "- Kepuasan pelanggan."
+        )
+        st.caption("KPI stock-out dan kepuasan pelanggan membutuhkan data operasional tambahan.")
+
+    # ========================================================
+    # SUB-TAB 4 - DECLINING STORES
+    # ========================================================
+    with sim_tabs[3]:
+        st.markdown("#### 4. Perbaikan Toko yang Mengalami Penurunan")
+        st.markdown(
+            "**Tujuan keputusan:** mengidentifikasi toko yang mengalami penurunan dan "
+            "menyusun target pemulihan penjualan."
+        )
+
+        if declining.empty:
+            st.warning("Data pembanding Februari–Oktober 2011 dan 2012 tidak tersedia secara lengkap.")
+        else:
+            declining_only = declining[declining["Growth"] < 0].copy()
+
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Jumlah toko menurun", len(declining_only))
+            c2.metric(
+                "Penurunan terdalam",
+                percent(declining_only["Growth"].min() * 100) if not declining_only.empty else "-",
+            )
+            c3.metric("Toko yang dibandingkan", len(declining))
+
+            plot_dec = declining.copy()
+            plot_dec["Toko"] = plot_dec["Store"].astype(str)
+            plot_dec["Pertumbuhan"] = plot_dec["Growth"] * 100
+            fig = px.bar(
+                plot_dec, x="Toko", y="Pertumbuhan", color="Status",
+                title="Pertumbuhan Penjualan Feb–Okt 2012 vs 2011 (%)",
+                labels={"Pertumbuhan": "Pertumbuhan (%)", "Toko": "Toko"},
+                color_discrete_map={"Menurun": WALMART_RED, "Stabil / Meningkat": CHART_BLUE},
+            )
+            fig.add_hline(y=0, line_dash="dash", line_color=INK)
+            fig.update_xaxes(type="category", tickangle=-90)
+            show(fig, 380)
+
+            st.markdown("##### Daftar toko yang perlu dievaluasi")
+            display = declining_only.copy()
+            display["Growth"] = display["Growth"] * 100
+            table(
+                display[["Store", "Sales_2011", "Sales_2012", "Growth"]],
+                column_config={
+                    "Store": st.column_config.NumberColumn("Toko"),
+                    "Sales_2011": st.column_config.NumberColumn("Rata-rata 2011 ($)", format="$%.0f"),
+                    "Sales_2012": st.column_config.NumberColumn("Rata-rata 2012 ($)", format="$%.0f"),
+                    "Growth": st.column_config.NumberColumn("Pertumbuhan (%)", format="%.2f"),
+                },
+            )
+
+            divider()
+            st.markdown("##### Rencana pelaksanaan")
+            st.markdown(
+                "1. Mengidentifikasi toko dengan penurunan terbesar.\n"
+                "2. Memeriksa stok, variasi produk, harga, dan kondisi lokal.\n"
+                "3. Membandingkan toko menurun dengan toko sejenis yang mengalami pertumbuhan.\n"
+                "4. Menjalankan tindakan perbaikan secara bertahap.\n"
+                "5. Memantau hasil selama dua kuartal."
+            )
+
+            divider()
+            st.markdown("##### Simulasi potensi pemulihan")
+            s_rec1, s_rec2 = st.columns(2)
+            recovery = s_rec1.slider(
+                "Persentase penurunan yang diasumsikan berhasil dipulihkan (%)",
+                min_value=0, max_value=100, value=50, step=5,
+                key="store_recovery",
+            )
+            weeks = s_rec2.number_input(
+                "Jumlah minggu untuk estimasi periode pembanding",
+                min_value=1, max_value=52, value=39, step=1,
+                key="store_recovery_weeks",
+            )
+
+            total_gap = declining_only["Gap_Per_Week"].sum() * weeks
+            potential_recovery = total_gap * recovery / 100
+
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Estimasi selisih penjualan", money(total_gap))
+            c2.metric("Potensi pemulihan", money(potential_recovery), delta=f"{recovery}%")
+            c3.metric("Sisa selisih", money(total_gap - potential_recovery))
+            st.caption(
+                "Estimasi menggunakan selisih rata-rata penjualan mingguan 2011 dan 2012 pada "
+                "toko yang menurun, dikalikan jumlah minggu yang dipilih (default 39 minggu = "
+                "periode Feb–Okt). Ini bukan penjualan aktual atau jaminan pemulihan."
+            )
+
+            st.markdown("##### KPI keberhasilan")
+            st.markdown(
+                "- Pertumbuhan penjualan toko setelah perbaikan.\n"
+                "- Persentase pemulihan selisih penjualan.\n"
+                "- Jumlah toko yang kembali mencapai pertumbuhan positif.\n"
+                "- Ketersediaan produk.\n"
+                "- Jumlah pengunjung toko."
+            )
+            st.caption("Jumlah pengunjung dan ketersediaan produk memerlukan data tambahan.")
+
+
+# ----------------------------------------------------------------------------
+# SIDEBAR
+# ----------------------------------------------------------------------------
+st.sidebar.markdown("## 🛒 Panel Pengaturan")
+st.sidebar.caption("Pilih berkas data serta filter periode dan toko yang ingin dianalisis.")
+
+with st.sidebar:
+    with st.expander("📂 Sumber Data", expanded=True):
+        uploaded = st.file_uploader("Unggah berkas CSV (opsional)", type="csv")
+        st.caption(f"Jika tidak diunggah, sistem membaca `{DEFAULT_FILE}` dari folder aplikasi.")
+
+try:
+    if uploaded is not None:
+        df_all = load_data(uploaded)
+    else:
+        here = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
+        path = next((p for p in (os.path.join(here, DEFAULT_FILE), DEFAULT_FILE) if os.path.exists(p)), None)
+        if path is None:
+            st.error(f"Berkas '{DEFAULT_FILE}' tidak ditemukan. Silakan letakkan pada folder yang sama "
+                     f"dengan app.py atau unggah melalui sidebar.")
+            st.stop()
+        df_all = load_data(path)
+except ValueError as e:
+    st.error(str(e))
+    st.stop()
+
+years_all = sorted(df_all.Year.unique().tolist())
+stores_all = sorted(df_all.Store.unique().tolist())
+cov_all = data_coverage(df_all)
+
+with st.sidebar:
+    with st.expander("🔎 Filter Data", expanded=True):
+        sel_years = st.multiselect("Tahun", years_all, default=years_all)
+        sel_stores = st.multiselect("Toko", stores_all, default=stores_all)
+        st.caption("Filter berlaku untuk tab 1–4. Tab **Pusat Keputusan** dan **Decision Simulator** "
+                   "selalu menggunakan seluruh data agar rekomendasi dan baseline stabil.")
+
+    with st.expander("🗓️ Cakupan Dataset", expanded=False):
+        cov_txt = "\n".join(
+            f"- **{r.Tahun}**: {r.Periode} ({r.Pekan} pekan)"
+            + ("" if r.Lengkap_Nov_Des else " — *belum mencakup Nov–Des*")
+            for _, r in cov_all.iterrows()
+        )
+        st.markdown(cov_txt)
+
+df = df_all[df_all.Year.isin(sel_years) & df_all.Store.isin(sel_stores)]
+if df.empty:
+    st.warning("Tidak ada data yang sesuai dengan filter yang dipilih. Silakan sesuaikan filter pada sidebar.")
+    st.stop()
+
+st.sidebar.markdown("---")
+st.sidebar.caption(f"🛒 **Data aktif:** {len(df):,} baris · "
+                   f"{df.Store.nunique()} toko · {df.Year.nunique()} tahun")
+st.sidebar.caption("Save Money. Live Better. · Walmart BI v2.5")
+
+# ----------------------------------------------------------------------------
+# TAB
+# ----------------------------------------------------------------------------
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+    "📊 Ringkasan", "🏬 Analisis Toko", "📅 Musiman & Hari Libur",
+    "🌡️ Faktor Eksternal", "🎯 Pusat Keputusan", "🧮 Decision Simulator"])
+
+# ============================================================================
+# TAB 1 — RINGKASAN EKSEKUTIF
+# ============================================================================
+with tab1:
+    st.markdown("### Gambaran Umum Kinerja Penjualan")
+
+    g_all, g_years = overall_growth(df_all[df_all.Store.isin(sel_stores)])
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Total Penjualan", fmt_usd(df.Weekly_Sales.sum(), 2),
+              help="Akumulasi penjualan seluruh toko terpilih selama periode amatan.")
+    c2.metric("Rata-rata / Toko / Pekan", fmt_usd(df.Weekly_Sales.mean(), 0),
+              help="Rata-rata penjualan mingguan per toko; menggambarkan skala tipikal operasional.")
+    c3.metric("Jumlah Toko", f"{df.Store.nunique()}",
+              help="Banyaknya toko yang dianalisis pada filter saat ini.")
+    c4.metric("Pertumbuhan (Feb–Okt)", pct(g_all) if pd.notna(g_all) else "-",
+              help=(f"Perbandingan rata-rata penjualan periode Feb–Okt "
+                    f"{g_years[-1] if g_years else ''} terhadap tahun sebelumnya. "
+                    f"Periode dipilih agar perbandingan bersifat apple-to-apple."))
+
+    divider()
+    st.markdown("#### Tren Penjualan Mingguan")
+    st.caption("Total penjualan seluruh toko terpilih per pekan. Titik kuning menandai pekan "
+               "yang diberi flag libur (Holiday_Flag = 1).")
+
+    w = weekly_table(df)
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(
+        x=w.Date, y=w.Total, mode="lines", name="Total penjualan jaringan",
+        line=dict(color=CHART_BLUE, width=3),
+        fill="tozeroy", fillcolor=FILL_BLUE,
+        customdata=np.stack([w["Tanggal"], w["Keterangan"]], axis=-1),
+        hovertemplate="<b>%{customdata[0]}</b><br>Total: $%{y:,.0f}<br>Status: %{customdata[1]}<extra></extra>",
+    ))
+    hol = w[w.Holiday == 1]
+    fig.add_trace(go.Scatter(
+        x=hol.Date, y=hol.Total, mode="markers", name="Pekan libur (flag)",
+        marker=dict(color=WALMART_YELLOW, size=13, line=dict(color=INK, width=2), symbol="circle"),
+        customdata=np.stack([hol["Tanggal"], hol["Keterangan"]], axis=-1),
+        hovertemplate="<b>%{customdata[0]}</b><br>Total: $%{y:,.0f}<br>Event: %{customdata[1]}<extra></extra>",
+    ))
+    fig.update_layout(title="Tren Penjualan Mingguan (Total Semua Toko Terpilih)",
+                      yaxis_title="USD", xaxis_title="Tanggal")
+    show(fig)
+
+    interpretasi(
+        "Interpretasi",
+        "Pola grafik memperlihatkan adanya lonjakan berulang pada periode akhir tahun, "
+        "khususnya menjelang Thanksgiving dan Natal. Lonjakan ini perlu menjadi perhatian "
+        "utama dalam perencanaan kapasitas maupun stok, karena berdampak langsung pada "
+        "kesiapan operasional toko."
+    )
+
+    divider()
+    st.markdown("#### Distribusi Penjualan Antar Toko")
+    st.caption("Sepuluh toko dengan penjualan tertinggi dan terendah selama periode amatan.")
+
+    ss = store_summary(df)
+    colA, colB = st.columns(2)
+    with colA:
+        t = ss.head(10).copy()
+        t["Store"] = "Toko " + t.Store.astype(int).astype(str)
+        fig = px.bar(t.iloc[::-1], x="Total", y="Store", orientation="h",
+                     title="10 Toko dengan Penjualan Tertinggi",
+                     color_discrete_sequence=[CHART_BLUE])
+        show(fig, 380, wrap=40)
+    with colB:
+        t = ss.tail(10).copy()
+        t["Store"] = "Toko " + t.Store.astype(int).astype(str)
+        fig = px.bar(t, x="Total", y="Store", orientation="h",
+                     title="10 Toko dengan Penjualan Terendah",
+                     color_discrete_sequence=[WALMART_GREY])
+        show(fig, 380, wrap=40)
+
+    interpretasi(
+        "Interpretasi",
+        "Terdapat kesenjangan yang sangat mencolok antara toko berpenjualan tinggi dan rendah. "
+        "Ketimpangan ini menjadi alasan penggunaan klasifikasi ABC pada tab "
+        "berikutnya, sehingga alokasi sumber daya dapat lebih tepat sasaran."
+    )
+
+# ============================================================================
+# TAB 2 — ANALISIS TOKO
+# ============================================================================
+with tab2:
+    st.markdown("### Klasifikasi dan Kinerja per Toko")
+    st.markdown(
+        "Karakteristik setiap toko dari tiga sudut pandang: kontribusi "
+        "penjualan (Pareto/ABC), pertumbuhan antar tahun, dan volatilitas penjualan. "
+        "Ketiga sudut pandang ini menjadi dasar dalam menentukan prioritas tindakan."
+    )
+
+    divider()
+    st.markdown("#### 1) Pareto dan Klasifikasi ABC")
+    st.caption("Kelas A mencakup sekitar 70% kumulatif penjualan, kelas B sampai 90%, "
+               "dan sisanya kelas C.")
+
+    ss = store_summary(df)
+    gr_sel = store_growth(df_all[df_all.Store.isin(sel_stores)])
+
+    fig = go.Figure()
+    fig.add_bar(x=ss.Store.astype(int).astype(str), y=ss.Total, name="Total penjualan",
+                marker_color=[CLASS_COLOR[k] for k in ss.Kelas])
+    fig.add_trace(go.Scatter(x=ss.Store.astype(int).astype(str), y=ss.CumShare * 100,
+                             name="Kumulatif (%)", yaxis="y2", mode="lines+markers",
+                             line=dict(color=INK, width=3),
+                             marker=dict(size=7)))
+    fig.update_layout(title="Diagram Pareto Penjualan per Toko (biru = A, kuning = B, abu = C)",
+                      xaxis=dict(type="category", title="Toko"),
+                      yaxis=dict(title="USD"),
+                      yaxis2=dict(overlaying="y", side="right", range=[0, 105], title="Kumulatif (%)",
+                                  showgrid=False))
+    fig.update_xaxes(tickangle=-90)
+    show(fig)
+
+    k1, k2, k3 = st.columns(3)
+    for col, k in zip((k1, k2, k3), ("A", "B", "C")):
+        sub = ss[ss.Kelas == k]
+        col.metric(f"Kelas {k}", f"{len(sub)} toko",
+                   f"{pct(sub.Share.sum(), 1, False)} penjualan", delta_color="off")
+
+    interpretasi(
+        "Interpretasi",
+        "Sebagian kecil toko menyumbang mayoritas "
+        "penjualan. Oleh karena itu, prioritas alokasi sumber daya sebaiknya "
+        "diberikan kepada toko kelas A, tanpa mengabaikan upaya efisiensi pada kelas C."
+    )
+
+    divider()
+    st.markdown("#### 2) Pertumbuhan vs Skala Toko")
+    st.caption("Setiap titik mewakili satu toko. Garis merah putus-putus menandai pertumbuhan 0%.")
+
+    gm = ss.merge(gr_sel[["Store", "G_last"]], on="Store", how="left").dropna(subset=["G_last"])
+    if len(gm):
+        gm = gm.assign(Pertumbuhan=gm.G_last * 100, Label=gm.Store.astype(int).astype(str))
+        fig = px.scatter(gm, x="Pertumbuhan", y="Rata2", size="Total", color="Kelas", text="Label", size_max=30,
+                         hover_name="Label", color_discrete_map=CLASS_COLOR,
+                         labels={"Pertumbuhan": "Pertumbuhan terakhir (%)",
+                                 "Rata2": "Rata-rata penjualan/pekan (USD)"},
+                         title="Kuadran Toko: Skala Penjualan vs Pertumbuhan")
+        fig.add_vline(x=0, line_dash="dash", line_color=WALMART_RED)
+        fig.update_traces(textposition="top center", textfont=dict(size=10))
+        fig.update_layout(legend_itemsizing="constant")
+        show(fig, 480)
+        interpretasi(
+            "Interpretasi",
+            "Toko yang berada di kuadran kiri-atas (skala besar namun menurun) merupakan "
+            "prioritas audit tertinggi karena potensi kehilangan pendapatan paling besar. "
+            "Sebaliknya, toko di kuadran kanan-bawah menawarkan peluang pertumbuhan yang layak "
+            "dipelajari dan direplikasi."
+        )
+    else:
+        st.info("Data tidak mencukupi untuk menghitung pertumbuhan (memerlukan minimal dua tahun).")
+
+    divider()
+    st.markdown("#### 3) Volatilitas Penjualan per Toko")
+    st.caption("CV (coefficient of variation) = simpangan baku dibagi rata-rata. Semakin tinggi "
+               "nilai CV, semakin sulit penjualan diprediksi.")
+
+    t = ss.sort_values("CV", ascending=False).copy()
+    t["Toko"] = t.Store.astype(int).astype(str)
+    fig = px.bar(t, x="Toko", y="CV", color_discrete_sequence=[WALMART_YELLOW],
+                 title="Volatilitas Penjualan per Toko (CV)")
+    fig.update_xaxes(type="category", tickangle=-90)
+    show(fig, 340)
+
+    interpretasi(
+        "Interpretasi",
+        "Toko dengan CV tinggi membutuhkan buffer stok dan jadwal tenaga kerja yang lebih "
+        "fleksibel, sementara toko dengan CV rendah dapat diterapkan kebijakan lean atau "
+        "just-in-time."
+    )
+
+    divider()
+    st.markdown("#### 4) Tabel Rincian Kinerja Toko")
+
+    disp = ss.merge(gr_sel[["Store", "G_last"]], on="Store", how="left")
+    disp["Share"] = disp.Share * 100
+    disp["CumShare"] = disp.CumShare * 100
+    disp["G_last"] = disp.G_last * 100
+    table(disp[["Store", "Kelas", "Total", "Rata2", "CV", "Share", "CumShare", "G_last"]],
+          column_config={"Total": st.column_config.NumberColumn("Total ($)", format="$%.0f"),
+                         "Rata2": st.column_config.NumberColumn("Rata2/pekan ($)", format="$%.0f"),
+                         "CV": st.column_config.NumberColumn("CV", format="%.3f"),
+                         "Share": st.column_config.NumberColumn("Share (%)", format="%.2f"),
+                         "CumShare": st.column_config.NumberColumn("Kumulatif (%)", format="%.1f"),
+                         "G_last": st.column_config.NumberColumn("Pertumbuhan (%)", format="%.1f")})
+
+# ============================================================================
+# TAB 3 — MUSIMAN & HARI LIBUR
+# ============================================================================
+with tab3:
+    st.markdown("### Pola Musiman dan Dampak Hari Libur")
+    st.markdown(
+        "Penjualan berfluktuasi sepanjang tahun serta sejauh "
+        "mana pekan-pekan libur memberikan dampak berbeda dibanding pekan biasa. Hasil analisis "
+        "menjadi dasar penentuan kalender puncak dan realokasi anggaran promosi."
+    )
+
+    divider()
+    st.markdown("#### 1) Indeks Musiman Bulanan")
+    st.caption("Nilai positif menunjukkan penjualan di atas rata-rata keseluruhan; "
+               "nilai negatif menunjukkan sebaliknya.")
+
+    si = seasonality(df)
+    sdf = pd.DataFrame({"Bulan": [MONTH_ID[m] for m in si.index], "Indeks": si.values * 100,
+                        "Arah": np.where(si.values >= 0, "Di atas rata-rata", "Di bawah rata-rata")})
+    fig = px.bar(sdf, x="Bulan", y="Indeks", color="Arah",
+                 color_discrete_map={"Di atas rata-rata": CHART_BLUE,
+                                     "Di bawah rata-rata": WALMART_GREY},
+                 title="Indeks Musiman Bulanan (Penyimpangan vs Rata-rata, %)")
+    show(fig, 360)
+
+    interpretasi(
+        "Interpretasi",
+        "Puncak musiman terkonsentrasi pada November–Desember, sedangkan Januari menjadi "
+        "bulan terlemah. Pola ini dapat menjadi acuan dalam menyusun kalender pengadaan dan "
+        "promosi tahunan."
+    )
+
+    divider()
+    st.markdown("#### 2) Pola Mingguan per Tahun")
+    st.caption("Sumbu X menunjukkan pekan ke-n dalam tahun, sehingga pola antar tahun dapat "
+               "dibandingkan secara langsung (arahkan kursor ke titik grafik untuk melihat tanggal dan event).")
+
+    w = weekly_table(df)
+    w["Tahun"] = w.Year.astype(str)
+    fig = px.line(
+        w.sort_values(["Year", "Date"]), x="Week", y="Total", color="Tahun",
+        title="Total Penjualan per Pekan ke-n dalam Tahun",
+        custom_data=["Tanggal", "Keterangan"],
+        color_discrete_sequence=[CHART_BLUE, WALMART_YELLOW, INK, WALMART_RED],
+    )
+    fig.update_traces(
+        hovertemplate="<b>%{customdata[0]}</b> (Pekan %{x})<br>Total: $%{y:,.0f}<br>%{customdata[1]}<extra></extra>"
+    )
+    show(fig, 380)
+
+    divider()
+    st.markdown("#### 3) Dampak Hari Libur")
+    st.caption("Lift dihitung sebagai selisih relatif pekan libur terhadap pekan non-libur.")
+
+    ev = holiday_events(df)
+    hs = holiday_summary(ev)
+    if len(hs):
+        fig = px.bar(hs.assign(Lift=hs.Lift_Global * 100), x="Event", y="Lift",
+                     title="Rata-rata Dampak Pekan Libur vs Pekan Non-Libur (%)",
+                     color_discrete_sequence=[CHART_BLUE], text="Lift")
+        fig.update_traces(texttemplate="%{text:.1f}%", textposition="outside", cliponaxis=False,
+                          textfont=dict(color=INK, family="Poppins"))
+        _lift = hs.Lift_Global * 100
+        fig.update_yaxes(range=[min(0, _lift.min() * 1.3), max(_lift.max() * 1.25, 1)])
+        show(fig, 380)
+
+        t = hs.copy()
+        t["Lift_Global"] *= 100
+        t["Lift_Local"] *= 100
+        table(t, column_config={
+            "Rata2_Toko": st.column_config.NumberColumn("Rata2/toko ($)", format="$%.0f"),
+            "Lift_Global": st.column_config.NumberColumn("Lift vs non-libur (%)", format="%.1f"),
+            "Lift_Local": st.column_config.NumberColumn("Lift vs ±4 pekan (%)", format="%.1f"),
+            "N": st.column_config.NumberColumn("Jumlah pekan")})
+
+        interpretasi(
+            "Interpretasi",
+            "Thanksgiving tercatat sebagai pekan libur dengan dampak terbesar, sementara "
+            "Super Bowl dan Labor Day relatif lemah. Realokasi anggaran promosi "
+            "dari kedua event terakhir ke pekan Thanksgiving perlu dipertimbangkan."
+        )
+    else:
+        st.info("Tidak terdapat pekan libur pada filter yang dipilih.")
+
+    divider()
+    st.markdown("#### 4) Sepuluh Pekan dengan Penjualan Tertinggi")
+
+    top = w.nlargest(10, "Total")[["Tanggal", "Total", "Holiday", "Keterangan"]].copy()
+    top["Holiday"] = np.where(top.Holiday == 1, "Ya", "Tidak")
+    table(top, column_config={
+        "Total": st.column_config.NumberColumn("Total ($)", format="$%.0f"),
+        "Holiday": st.column_config.TextColumn("Ditandai libur?"),
+        "Keterangan": st.column_config.TextColumn("Periode / Event"),
+    })
+
+    catatan(
+        "Pekan puncak sebelum Natal sering tidak ditandai sebagai libur pada kolom "
+        "Holiday_Flag. Oleh karena itu, analisis puncak musim sebaiknya tidak "
+        "hanya bergantung pada flag tersebut."
+    )
+
+# ============================================================================
+# TAB 4 — FAKTOR EKSTERNAL
+# ============================================================================
+with tab4:
+    st.markdown("### Pengaruh Faktor Eksternal")
+    st.markdown(
+        "Bagian ini mengukur sejauh mana faktor makro (suhu, harga BBM, CPI, dan tingkat "
+        "pengangguran) berkorelasi dengan penjualan. Tujuannya adalah menilai apakah "
+        "faktor-faktor tersebut layak dijadikan pertimbangan utama dalam peramalan."
+    )
+
+    drv, dd = driver_table(df)
+
+    divider()
+    st.markdown("#### 1) Korelasi Faktor Eksternal dengan Penjualan")
+    st.caption("Korelasi Pearson dihitung terhadap penjualan asli maupun terhadap indeks toko "
+               "(penjualan yang telah dinormalisasi terhadap rata-rata tokonya).")
+
+    long = drv.melt(id_vars="Faktor", var_name="Metode", value_name="r")
+    fig = px.bar(long, x="Faktor", y="r", color="Metode", barmode="group",
+                 color_discrete_sequence=[CHART_BLUE, WALMART_YELLOW],
+                 title="Koefisien Korelasi Pearson")
+    fig.update_yaxes(range=[-1, 1])
+    show(fig, 360)
+
+    catatan(
+        "Indeks toko = penjualan dibagi rata-rata tokonya, sehingga perbedaan skala antar "
+        "toko tidak mengacaukan analisis. Nilai |r| di bawah 0.3 termasuk dalam kategori "
+        "hubungan lemah."
+    )
+
+    divider()
+    st.markdown("#### 2) Visualisasi Hubungan Faktor Eksternal")
+
+    left, right = st.columns(2)
+    with left:
+        samp = dd.sample(min(len(dd), 2500), random_state=1)
+        fig = px.scatter(samp, x="Unemployment", y="Indeks", opacity=0.35,
+                         color_discrete_sequence=[CHART_BLUE],
+                         title="Pengangguran vs Indeks Penjualan Toko")
+        if dd.Unemployment.nunique() > 1:
+            k, b = np.polyfit(dd.Unemployment, dd.Indeks, 1)
+            xs = np.array([dd.Unemployment.min(), dd.Unemployment.max()])
+            fig.add_trace(go.Scatter(x=xs, y=k * xs + b, mode="lines", name="Garis Tren",
+                                     line=dict(color=WALMART_RED, width=3)))
+        show(fig, 380, wrap=40)
+    with right:
+        bins = pd.cut(dd.Temperature, [-20, 40, 60, 80, 120],
+                      labels=["<40°F", "40-60°F", "60-80°F", ">80°F"])
+        tb = dd.groupby(bins, observed=True).Indeks.mean().reset_index()
+        tb.columns = ["Suhu", "Indeks"]
+        fig = px.bar(tb, x="Suhu", y="Indeks", color_discrete_sequence=[WALMART_YELLOW],
+                     title="Indeks Penjualan Menurut Rentang Suhu")
+        show(fig, 380, wrap=40)
+
+    interpretasi(
+        "Interpretasi",
+        "Nilai korelasi yang rendah menunjukkan bahwa faktor eksternal bukan penentu utama "
+        "penjualan. Faktor internal—seperti identitas toko dan pekan dalam "
+        "tahun—lebih menentukan, sebagaimana akan ditunjukkan pada tab Pusat Keputusan."
+    )
+
+    catatan(
+        "Suhu berkorelasi dengan musim (Desember dingin sekaligus puncak belanja). "
+        "Oleh karena itu, hubungan pada grafik tidak boleh ditafsirkan sebagai hubungan "
+        "sebab-akibat."
+    )
+
+# ============================================================================
+# TAB 5 — PUSAT KEPUTUSAN (RINGKAS, TERSTRUKTUR & RAPI)
+# ============================================================================
+with tab5:
+    st.markdown("### 🎯 Pusat Keputusan")
+    st.markdown(
+        "Rangkuman **10 keputusan strategis** berbasis bukti data lengkap, "
+        "lengkap dengan langkah eksekusi dan KPI pemantauan."
+    )
+
+    if len(sel_years) < len(years_all) or len(sel_stores) < len(stores_all):
+        st.info(
+            f"ℹ️ Filter sidebar sedang aktif ({len(sel_stores)}/{len(stores_all)} toko, "
+            f"{len(sel_years)}/{len(years_all)} tahun), namun rekomendasi tetap dihitung dari "
+            f"**data lengkap** ({len(stores_all)} toko, {years_all[0]}–{years_all[-1]}) agar stabil."
+        )
+
+    with st.expander("📘 Metodologi Penyusunan Keputusan", expanded=False):
+        st.markdown(
+            "- **Klasifikasi ABC:** Pengelompokan kontribusi penjualan (Pareto 70% / 90%).\n"
+            "- **Pertumbuhan YoY:** Perbandingan periode sebanding **Feb–Okt** (menghindari bias 2012).\n"
+            "- **Dekomposisi Musiman & Libur:** Indeks bulanan serta uji *lift* global dan lokal (±4 pekan).\n"
+            "- **Uji Faktor Eksternal:** Korelasi Pearson terhadap indeks penjualan toko."
+        )
+
+    decisions = build_decisions(df_all)
+    n_hi = sum(d["prio"] == "Tinggi" for d in decisions)
+    n_md = sum(d["prio"] == "Menengah" for d in decisions)
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Total Keputusan", len(decisions), help="Jumlah rekomendasi strategis yang dihasilkan.")
+    m2.metric("Prioritas Tinggi", n_hi, help="Keputusan berdampak besar yang perlu segera dieksekusi.")
+    m3.metric("Prioritas Menengah", n_md, help="Keputusan optimalisasi dan efisiensi operasional.")
+    m4.metric("Area Fungsional", len({d["area"] for d in decisions}), help="Cakupan fungsi bisnis.")
+
+    divider()
+    st.markdown("#### Matriks Keputusan & Rencana Tindakan")
+
+    f_col1, f_col2 = st.columns([2, 3])
+    with f_col1:
+        prio_opts = ["Tinggi", "Menengah", "Rendah"]
+        sel_prio = st.multiselect("Filter Prioritas", prio_opts, default=prio_opts, key="dec_prio_filter")
+    with f_col2:
+        area_opts = sorted({d["area"] for d in decisions})
+        sel_area = st.multiselect("Filter Area", area_opts, default=area_opts, key="dec_area_filter")
+
+    filtered_decisions = [
+        (idx, d) for idx, d in enumerate(decisions, 1)
+        if d["prio"] in sel_prio and d["area"] in sel_area
+    ]
+
+    if not filtered_decisions:
+        st.warning("Tidak ada keputusan yang sesuai dengan filter prioritas/area.")
+    else:
+        for idx, d in filtered_decisions:
+            render_decision_card(idx, d)
+
+    divider()
+    st.markdown("#### Rekomendasi Tindakan per Toko")
+    st.caption("Hasil kombinasi kelas ABC dan tren pertumbuhan masing-masing toko.")
+
+    ss_all, gr_all = store_summary(df_all), store_growth(df_all)
+    acts = store_actions(ss_all, gr_all)
+    pick = st.multiselect("Filter rekomendasi toko", sorted(acts.Rekomendasi.unique()),
+                          default=sorted(acts.Rekomendasi.unique()))
+    view = acts[acts.Rekomendasi.isin(pick)].copy()
+    view["Share"] *= 100
+    view["G_last"] *= 100
+    view["G_prev"] *= 100
+    table(
+        view[["Store", "Kelas", "Rata2", "Share", "CV", "G_prev", "G_last", "Selisih_Tahunan", "Rekomendasi"]],
+        column_config={
+            "Rata2": st.column_config.NumberColumn("Rata2/pekan ($)", format="$%.0f"),
+            "Share": st.column_config.NumberColumn("Share (%)", format="%.2f"),
+            "CV": st.column_config.NumberColumn("CV", format="%.3f"),
+            "G_prev": st.column_config.NumberColumn("Pertumbuhan sebelumnya (%)", format="%.1f"),
+            "G_last": st.column_config.NumberColumn("Pertumbuhan terakhir (%)", format="%.1f"),
+            "Selisih_Tahunan": st.column_config.NumberColumn("Selisih YoY / thn ($)", format="$%.0f"),
+        },
+    )
+    st.download_button("⬇️ Unduh Rekomendasi per Toko (CSV)",
+                       acts.to_csv(index=False).encode("utf-8"),
+                       file_name="rekomendasi_toko.csv", mime="text/csv")
+
+    interpretasi(
+        "Fokus Utama Eksekusi",
+        "Prioritaskan kesiapan musim puncak (Thanksgiving & Desember), perlindungan stok "
+        "<strong>toko kelas A</strong>, serta audit pemulihan toko yang menurun. Untuk menguji "
+        "skenario angka dan target pemulihan, buka tab <strong>🧮 Decision Simulator</strong>."
+    )
+
+# ============================================================================
+# TAB 6 — DECISION SIMULATOR & IMPLEMENTATION
+# ============================================================================
+with tab6:
+    render_decision_simulator(df_all)
